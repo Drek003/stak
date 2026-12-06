@@ -57,11 +57,11 @@ function PickRoutines({ data, programId, onClose }: { data: UserData; programId:
   };
 
   return (
-    <Sheet open onClose={onClose} title="Agregar rutinas que ya tienes" description="Las sueltas se mueven al programa y dejan de verse en Mis rutinas mientras no esté activo. Las de otro programa se copian.">
+    <Sheet open onClose={onClose} title="Agregar rutinas que ya tienes" description="Se copian al programa: la rutina original se queda donde está y puedes editar la copia sin afectarla.">
       {own.length > 0 && (
         <>
           <h3 className="px-1 text-xs font-medium text-fg-muted">Mis rutinas</h3>
-          <ul className="flex flex-col gap-2">{own.map((r) => row(r, "se mueve"))}</ul>
+          <ul className="flex flex-col gap-2">{own.map((r) => row(r, "se copia"))}</ul>
         </>
       )}
       {others.length > 0 && (

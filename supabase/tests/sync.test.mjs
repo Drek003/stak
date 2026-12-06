@@ -206,24 +206,25 @@ describe("sincronización", () => {
     await expectServerToMatch();
   });
 
-  it("mete rutinas ya creadas en otro programa: las sueltas se mueven y las de otro programa se copian", async () => {
+  it("agregar rutinas ya creadas a un programa las copia: las originales se quedan donde estaban", async () => {
     const second = { id: newId(), name: "Segundo", weeks: 4, createdAt: "2026-12-06T11:00:00.000Z", archivedAt: null };
     saveProgram(second);
     const routines = () => useStore.getState().data.routines.filter((r) => !r.archivedAt);
     const loose = routines().find((r) => r.name === "Full" && !r.programId);
     const inFirst = routines().find((r) => r.programId === own.id);
     addRoutinesToProgram(second.id, [loose.id, inFirst.id, "no-existe"]);
+
     const inSecond = routines().filter((r) => r.programId === second.id);
-    expect(inSecond).toHaveLength(2);
     expect(inSecond.map((r) => r.name).sort()).toEqual(["Día A", "Full"]);
-    expect(inSecond.find((r) => r.id === loose.id)).toBeDefined(); // la suelta se movió
-    const copy = inSecond.find((r) => r.name === "Día A");
-    expect(copy.id).not.toBe(inFirst.id); // la de otro programa se copió
-    expect(copy.exercises.map((e) => e.exercise)).toEqual(inFirst.exercises.map((e) => e.exercise));
-    expect(copy.exercises.some((e) => inFirst.exercises.some((x) => x.id === e.id))).toBe(false);
-    expect(routines().find((r) => r.id === inFirst.id).programId).toBe(own.id); // el original sigue en su programa
-    addRoutinesToProgram(second.id, [loose.id]); // repetir no duplica
-    expect(routines().filter((r) => r.programId === second.id)).toHaveLength(2);
+    for (const original of [loose, inFirst]) {
+      const copy = inSecond.find((r) => r.name === original.name);
+      expect(copy.id).not.toBe(original.id);
+      expect(copy.exercises.map((e) => e.exercise)).toEqual(original.exercises.map((e) => e.exercise));
+      expect(copy.exercises.some((e) => original.exercises.some((x) => x.id === e.id))).toBe(false);
+    }
+    // Las originales no se tocan: la suelta sigue suelta y la otra sigue en su programa.
+    expect(routines().find((r) => r.id === loose.id).programId).toBeNull();
+    expect(routines().find((r) => r.id === inFirst.id).programId).toBe(own.id);
     await push();
     await expectServerToMatch();
   });

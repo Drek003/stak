@@ -62,8 +62,9 @@ export function deactivateProgram() {
 }
 
 /**
- * Mete rutinas que ya existen en un programa propio. Las sueltas se mueven (dejan de ser
- * sueltas); las que pertenecen a otro programa se copian, para no desarmarlo.
+ * Copia rutinas que ya existen dentro de un programa propio. Siempre se copian: la original
+ * (suelta o de otro programa) se queda donde estaba, así que no desaparece de Mis rutinas
+ * al desactivar el programa.
  */
 export function addRoutinesToProgram(programId: string, routineIds: string[]) {
   const data = useStore.getState().data;
@@ -72,15 +73,17 @@ export function addRoutinesToProgram(programId: string, routineIds: string[]) {
   const picked = routineIds
     .map((id) => data.routines.find((r) => r.id === id && !r.archivedAt && r.programId !== programId))
     .filter((r): r is Routine => Boolean(r));
-  const moved = picked.filter((r) => !r.programId);
-  const copies = picked
-    .filter((r) => r.programId)
-    .map((r) => ({ ...r, id: newId(), exercises: r.exercises.map((e) => ({ ...e, id: newId() })), createdAt: new Date().toISOString() }));
-  const next = [...moved, ...copies].map((r, i) => ({ ...r, programId, position: first + i }));
-  if (!next.length) return;
-  change(routineKeys(next), (d) => ({
-    routines: [...d.routines.map((r) => next.find((x) => x.id === r.id) ?? r), ...next.filter((x) => !d.routines.some((r) => r.id === x.id))],
+  const now = new Date().toISOString();
+  const copies = picked.map((r, i) => ({
+    ...r,
+    id: newId(),
+    programId,
+    position: first + i,
+    createdAt: now,
+    exercises: r.exercises.map((e) => ({ ...e, id: newId() })),
   }));
+  if (!copies.length) return;
+  change(routineKeys(copies), (d) => ({ routines: [...d.routines, ...copies] }));
 }
 
 export function saveProgram(program: CustomProgram) {
