@@ -1,4 +1,4 @@
-import type { Units } from "./types";
+import type { LengthUnit, Units } from "./types";
 
 // RN-10: se guarda siempre en kg y cm; solo se convierte al mostrar.
 export const LB_PER_KG = 2.20462;
@@ -17,9 +17,9 @@ export const weightUnit = (units: Units) => (units === "imperial" ? "lbs" : "kg"
 // dispositivo y lo del servidor sean idénticos (los récords comparan pesos exactos).
 const decimals = (n: number, places: number) => Math.round(n * 10 ** places) / 10 ** places;
 export const toKg = (value: number, units: Units) => decimals(units === "imperial" ? lbToKg(value) : value, 3);
-export const toCm = (value: number, units: Units) => decimals(units === "imperial" ? inToCm(value) : value, 2);
-export const displayLength = (cm: number, units: Units) => round1(units === "imperial" ? cmToIn(cm) : cm);
-export const lengthUnit = (units: Units) => (units === "imperial" ? "in" : "cm");
+// Medidas corporales: la unidad (cm o in) no depende de la del peso.
+export const toCm = (value: number, unit: LengthUnit) => decimals(unit === "in" ? inToCm(value) : value, 2);
+export const displayLength = (cm: number, unit: LengthUnit) => round1(unit === "in" ? cmToIn(cm) : cm);
 
 /** Peso en la unidad elegida, con un decimal como máximo. */
 export function displayWeight(kg: number, units: Units): number {

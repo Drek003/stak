@@ -25,6 +25,10 @@ export function goalProgress(startKg: number, currentKg: number, goalKg: number)
   return Math.min(1, Math.max(0, (currentKg - startKg) / (goalKg - startKg)));
 }
 
+/** Antes había un solo "brazo" y un solo "muslo": pasan al lado derecho. */
+const LEGACY_MEASUREMENT: Record<string, MeasurementType> = { arm: "biceps_r", thigh: "thigh_r" };
+export const currentMeasurementType = (type: string) => (LEGACY_MEASUREMENT[type] ?? type) as MeasurementType;
+
 export const measurementsOf = (list: Measurement[], type: MeasurementType) =>
   list.filter((m) => m.type === type).sort((a, b) => a.date.localeCompare(b.date));
 

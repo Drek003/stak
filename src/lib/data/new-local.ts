@@ -26,6 +26,7 @@ export function newLocalData(
     },
     settings: {
       units: answers.units,
+      lengthUnit: "cm",
       weekStart: "monday",
       defaultRestSec: 90,
       reminderEnabled: answers.reminderEnabled,

@@ -3,7 +3,7 @@ import { MEASUREMENT_LABEL, EFFORT_LABEL } from "@/lib/catalog/labels";
 import { localTime } from "./format";
 import { durationSec, totals } from "./stats";
 import { toLocalDate } from "./dates";
-import { displayDistance, displayLength, displayWeight, distanceUnit, lengthUnit, weightUnit } from "./units";
+import { displayDistance, displayLength, displayWeight, distanceUnit, weightUnit } from "./units";
 
 type Cell = string | number | null;
 
@@ -21,6 +21,7 @@ const section = (title: string, header: string[], rows: Cell[][]) =>
 /** RF-M2-08 y CA-M2-04: entrenos, series, pesos y medidas en la unidad elegida. */
 export function exportCsv(data: UserData, nameOf: (exercise: string) => string): string {
   const { units, timezone } = data.settings;
+  const length = data.settings.lengthUnit ?? "cm";
   const weight = (kg: number | null) => (kg === null ? null : displayWeight(kg, units));
   const w = weightUnit(units);
 
@@ -42,12 +43,12 @@ export function exportCsv(data: UserData, nameOf: (exercise: string) => string):
   const weights = data.weights.map((x) => [
     toLocalDate(new Date(x.measuredAt), timezone), localTime(x.measuredAt, timezone), weight(x.weightKg), x.fasted ? "Sí" : "No",
   ]);
-  const measurements = data.measurements.map((m) => [m.date, MEASUREMENT_LABEL[m.type], displayLength(m.valueCm, units)]);
+  const measurements = data.measurements.map((m) => [m.date, MEASUREMENT_LABEL[m.type], displayLength(m.valueCm, length)]);
 
   return [
     section("Entrenos", ["Fecha", "Hora", "Rutina", "Duración (min)", "Series", "Repeticiones", `Volumen (${w})`, "Esfuerzo"], workouts),
     section("Series", ["Fecha", "Rutina", "Ejercicio", "Serie", `Peso (${w})`, "Repeticiones", "Tiempo (s)", `Distancia (${distanceUnit(units)})`], sets),
     section("Peso corporal", ["Fecha", "Hora", `Peso (${w})`, "En ayunas"], weights),
-    section("Medidas", ["Fecha", "Medida", `Valor (${lengthUnit(units)})`], measurements),
+    section("Medidas", ["Fecha", "Medida", `Valor (${length})`], measurements),
   ].join("\r\n\r\n");
 }

@@ -1,4 +1,4 @@
-import type { Goal, Level, LocalDate, Place, ProgramId, SessionMinutes, Sex, Units, WeekStart } from "@/lib/domain/types";
+import type { Goal, Level, LengthUnit, LocalDate, Place, ProgramId, SessionMinutes, Sex, Units, WeekStart } from "@/lib/domain/types";
 
 // Forma de los datos del usuario. Es la misma que devuelve `sync_pull` y acepta `sync_push`.
 // Pesos en kg y medidas en cm (RN-10).
@@ -8,7 +8,9 @@ export type Equipment =
   | "barbell" | "dumbbell" | "cable" | "machine" | "body_weight"
   | "band" | "kettlebell" | "weighted" | "stability_ball" | "other";
 export type Tracking = "weight_reps" | "reps" | "time" | "distance";
-export type MeasurementType = "chest" | "arm" | "waist" | "thigh" | "shoulders" | "hips";
+export type MeasurementType =
+  | "neck" | "chest" | "shoulders" | "waist" | "hips"
+  | "biceps_l" | "biceps_r" | "forearm_l" | "forearm_r" | "thigh_l" | "thigh_r" | "calf_l" | "calf_r";
 
 export interface Profile {
   name: string | null;
@@ -26,6 +28,8 @@ export interface Profile {
 
 export interface Settings {
   units: Units;
+  /** Medidas corporales: cm de forma predeterminada. */
+  lengthUnit: LengthUnit;
   weekStart: WeekStart;
   defaultRestSec: number;
   reminderEnabled: boolean;

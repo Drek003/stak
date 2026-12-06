@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { UserData } from "@/lib/data/types";
-import { goalProgress, measurementChange, monthlyMeasurements, weekAverage, weightInRange } from "./body";
+import { currentMeasurementType, goalProgress, measurementChange, measurementsOf, monthlyMeasurements, weekAverage, weightInRange } from "./body";
 import { exportCsv } from "./export";
 import { monthGrid } from "./stats";
-import { displayWeight, toKg } from "./units";
+import { displayLength, displayWeight, toCm, toKg } from "./units";
 
 const weight = (measuredAt: string, weightKg: number) => ({ id: measuredAt, weightKg, measuredAt, fasted: false });
 
@@ -40,14 +40,28 @@ describe("medidas", () => {
     { id: "a", type: "chest" as const, valueCm: 100, date: "2026-07-10" },
     { id: "b", type: "chest" as const, valueCm: 101, date: "2026-12-01" },
     { id: "c", type: "chest" as const, valueCm: 102, date: "2026-12-03" },
-    { id: "d", type: "arm" as const, valueCm: 35, date: "2026-12-03" },
+    { id: "d", type: "biceps_r" as const, valueCm: 35, date: "2026-12-03" },
+    { id: "e", type: "biceps_l" as const, valueCm: 34, date: "2026-12-03" },
   ];
   it("toma el último valor de cada uno de los 6 meses", () => {
     expect(monthlyMeasurements(list, "chest", "2026-12-05").map((m) => m.valueCm)).toEqual([100, null, null, null, null, 102]);
   });
   it("calcula el cambio en 6 meses", () => {
     expect(measurementChange(list, "chest", "2026-12-05")).toBe(2);
-    expect(measurementChange(list, "arm", "2026-12-05")).toBeNull();
+    expect(measurementChange(list, "biceps_r", "2026-12-05")).toBeNull();
+  });
+  it("cada lado de una extremidad se registra por separado", () => {
+    expect(measurementsOf(list, "biceps_r").map((m) => m.valueCm)).toEqual([35]);
+    expect(measurementsOf(list, "biceps_l").map((m) => m.valueCm)).toEqual([34]);
+  });
+  it("las medidas antiguas de brazo y muslo pasan al lado derecho", () => {
+    expect([currentMeasurementType("arm"), currentMeasurementType("thigh"), currentMeasurementType("neck")]).toEqual(["biceps_r", "thigh_r", "neck"]);
+  });
+  it("convierte entre cm y pulgadas sin perder precisión al guardar", () => {
+    expect(displayLength(38, "cm")).toBe(38);
+    expect(displayLength(38.1, "in")).toBe(15);
+    expect(toCm(15, "in")).toBe(38.1);
+    expect(toCm(38.5, "cm")).toBe(38.5);
   });
 });
 
@@ -62,7 +76,7 @@ describe("calendario de 6 filas (CA-M6-03)", () => {
 
 describe("exportar (CA-M2-04)", () => {
   const data = {
-    settings: { units: "imperial", timezone: "America/Panama" },
+    settings: { units: "imperial", lengthUnit: "in", timezone: "America/Panama" },
     sessions: [
       {
         id: "s", routineName: "=Push, A", startedAt: "2026-12-04T11:00:00.000Z", endedAt: "2026-12-04T12:00:00.000Z",

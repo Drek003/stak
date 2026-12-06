@@ -30,7 +30,7 @@ Con `.env.local` completo la app funciona **con cuenta** (Supabase). Sin esas va
 
 ## Conectar Supabase
 
-El proyecto de Stak en Supabase es `gjfuogexzeecnyaakzcg` (us-east-1) y tiene aplicadas las cinco primeras migraciones; la sexta (`20261206000001_custom_programs.sql`, programas propios y desactivar programa) debe aplicarse antes de publicar la versión que la usa. Sus versiones remotas no coinciden con los nombres de archivo (se aplicaron por API), así que antes de usar `supabase db push` hay que reconciliarlas con `supabase migration repair`.
+El proyecto de Stak en Supabase es `gjfuogexzeecnyaakzcg` (us-east-1) y tiene aplicadas las seis primeras migraciones. Las dos siguientes (`20261206000002_measurement_types.sql` y `20261206000003_length_unit.sql`: medidas por lado y unidad de medidas) deben aplicarse antes de publicar la versión que las usa. Sus versiones remotas no coinciden con los nombres de archivo (se aplicaron por API), así que antes de usar `supabase db push` hay que reconciliarlas con `supabase migration repair`.
 
 Para montar otro desde cero:
 
@@ -53,7 +53,7 @@ Todos los módulos tienen sus pantallas y lógica. «Probado» significa: prueba
 | M5 Entreno en vivo | Series, descanso con sonido y vibración, cambiar ejercicio, resumen y récords, sin conexión | El aviso de descanso con la app en segundo plano (P-10); en iPhone no hay vibración |
 | M6 Historial | Calendario, racha, editar y registrar entrenos pasados | — |
 | M7 Estadísticas e Inicio | Gráficas, totales, series por músculo, récords, últimos 30 días | Rendimiento con 2 años de historial sin medir (RNF-09) |
-| M8 Peso y medidas | Registro con teclado propio, meta, gráficas, medidas | La meta de peso no está en el onboarding (P-14); se edita tocando el registro, no deslizando (P-16) |
+| M8 Peso y medidas | Registro con teclado propio, meta, gráficas, medidas por zona (cuello y extremidades izquierda/derecha) en cm o in, independientes de la unidad del peso | La meta de peso no está en el onboarding (P-14); se edita tocando el registro, no deslizando (P-16) |
 
 ## Diferencias con el stack propuesto
 

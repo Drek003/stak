@@ -12,15 +12,15 @@ import { measurementChange, measurementsOf, weightsSince } from "@/lib/domain/bo
 import { addDays, startOfWeek, toLocalDate } from "@/lib/domain/dates";
 import { monthName, signed, time12 } from "@/lib/domain/format";
 import { between } from "@/lib/domain/stats";
-import { displayLength, displayWeight, lengthUnit, weightUnit } from "@/lib/domain/units";
+import { displayLength, displayWeight, weightUnit } from "@/lib/domain/units";
 import { useToday } from "@/lib/hooks";
 
-const PREVIEW: MeasurementType[] = ["chest", "arm", "waist", "thigh"];
+const PREVIEW: MeasurementType[] = ["chest", "waist", "biceps_r", "thigh_r"];
 
 export default function Profile() {
   const data = useData();
   const today = useToday();
-  const { units, timezone, weekStart, reminderEnabled, reminderTime } = data.settings;
+  const { units, lengthUnit, timezone, weekStart, reminderEnabled, reminderTime } = data.settings;
   const unit = weightUnit(units);
   const name = data.profile.name?.trim();
   const since = toLocalDate(new Date(data.profile.createdAt), timezone);
@@ -101,10 +101,10 @@ export default function Profile() {
                 <Link href={`/medidas?tipo=${type}`} className={`${card} block px-4 py-3`}>
                   <span className="block text-xs text-fg-muted">{MEASUREMENT_LABEL[type]}</span>
                   <span className="mt-1 flex items-baseline gap-1">
-                    <span className="text-xl font-bold">{last ? displayLength(last.valueCm, units).toFixed(1) : "—"}</span>
-                    <span className="text-xs text-fg-dim">{lengthUnit(units)}</span>
+                    <span className="text-xl font-bold">{last ? displayLength(last.valueCm, lengthUnit).toFixed(1) : "—"}</span>
+                    <span className="text-xs text-fg-dim">{lengthUnit}</span>
                     {delta !== null && (
-                      <span className="ml-auto text-xs text-fg-soft">{signed(units === "imperial" ? displayLength(delta, units) : delta)}</span>
+                      <span className="ml-auto text-xs text-fg-soft">{signed(lengthUnit === "in" ? displayLength(delta, lengthUnit) : delta)}</span>
                     )}
                   </span>
                 </Link>
@@ -116,7 +116,7 @@ export default function Profile() {
 
       <Rows>
         <LinkRow href="/perfil/editar?paso=objetivo" label="Objetivo" value={GOAL_LABEL[data.profile.goal]} />
-        <LinkRow href="/ajustes" label="Unidades" value={units === "imperial" ? "lbs / in" : "kg / cm"} />
+        <LinkRow href="/ajustes" label="Unidades" value={`${weightUnit(units)} / ${lengthUnit}`} />
         <LinkRow href="/ajustes" label="Recordatorios" value={reminderEnabled ? time12(reminderTime) : "Apagado"} />
       </Rows>
     </Screen>

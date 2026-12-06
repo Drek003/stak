@@ -102,6 +102,15 @@ export default function Settings() {
           />
         </div>
         <div className="flex min-h-15 items-center gap-2">
+          <span className="flex-1 text-[15px]">Medidas corporales</span>
+          <Segmented
+            label="Unidad de las medidas corporales"
+            value={settings.lengthUnit}
+            onChange={(lengthUnit) => updateSettings({ lengthUnit })}
+            options={[{ value: "cm", label: "cm" }, { value: "in", label: "in" }]}
+          />
+        </div>
+        <div className="flex min-h-15 items-center gap-2">
           <span className="flex-1 text-[15px]">La semana empieza en</span>
           <Segmented
             label="Primer día de la semana"

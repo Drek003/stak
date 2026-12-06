@@ -103,7 +103,7 @@ describe("sincronización", () => {
     await asUser(ANA, () => db.query("select complete_onboarding($1)", [JSON.stringify(body)]));
     const data = await pull(ANA);
     expect(data.profile).toMatchObject({ heightCm: 175, goal: "muscle", daysPerWeek: 6 });
-    expect(data.settings).toMatchObject({ units: "imperial", reminderTime: "06:00" });
+    expect(data.settings).toMatchObject({ units: "imperial", lengthUnit: "cm", reminderTime: "06:00" });
     expect(data.program.programId).toBe("ppl");
     expect(data.weights[0].weightKg).toBe(70.307);
     expect(data.profile.createdAt).toMatch(/Z$/);
@@ -129,8 +129,10 @@ describe("sincronización", () => {
     saveSession(session);
 
     saveWeight({ id: newId(), weightKg: toKg(155.4, "imperial"), measuredAt: "2026-12-05T11:12:00.000Z", fasted: true });
-    saveMeasurement({ id: newId(), type: "chest", valueCm: toCm(40.5, "imperial"), date: "2026-12-05" });
-    updateSettings({ units: "metric", defaultRestSec: 120, reminderTime: "18:30", weekStart: "sunday" });
+    for (const type of ["chest", "neck", "biceps_l", "biceps_r", "forearm_l", "forearm_r", "thigh_l", "thigh_r", "calf_l", "calf_r"]) {
+      saveMeasurement({ id: newId(), type, valueCm: toCm(40.5, "in"), date: "2026-12-05" });
+    }
+    updateSettings({ lengthUnit: "in", units: "metric", defaultRestSec: 120, reminderTime: "18:30", weekStart: "sunday" });
     updateProfile({ weightGoalKg: toKg(170, "imperial"), goal: "strength" });
 
     await push();

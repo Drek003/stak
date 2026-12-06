@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { idbStorage } from "./idb-storage";
+import { currentMeasurementType } from "@/lib/domain/body";
 import type { Session, UserData } from "./types";
 
 export interface Rest {
@@ -33,11 +34,21 @@ export const emptyState: State = { owner: null, data: null, dirty: {}, workout: 
 export const useStore = create<State>()(
   persist(() => emptyState, {
     name: "stak-data",
-    version: 2,
-    // v2: programas propios. Las copias guardadas antes no los tienen.
+    version: 3,
+    // v2: programas propios. v3: unidad de medidas (cm) y medidas por lado. Las copias guardadas antes no lo tienen.
     migrate: (state, version) => {
       const old = state as State;
-      return version < 2 && old.data ? { ...old, data: { ...old.data, programs: old.data.programs ?? [] } } : old;
+      if (!old.data) return old;
+      let data = old.data;
+      if (version < 2) data = { ...data, programs: data.programs ?? [] };
+      if (version < 3) {
+        data = {
+          ...data,
+          settings: { ...data.settings, lengthUnit: data.settings.lengthUnit ?? "cm" },
+          measurements: data.measurements.map((m) => ({ ...m, type: currentMeasurementType(m.type) })),
+        };
+      }
+      return { ...old, data };
     },
     storage: idbStorage<State>(),
     skipHydration: true,

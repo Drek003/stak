@@ -1,3 +1,4 @@
+import { currentMeasurementType } from "@/lib/domain/body";
 import type { UserData } from "./types";
 
 // Orden de envío: lo que otros referencian va primero.
@@ -47,6 +48,8 @@ const iso = <T extends string | null>(value: T) => (value ? new Date(value).toIS
 export function normalizePulled(data: UserData): UserData {
   return {
     ...data,
+    settings: { ...data.settings, lengthUnit: data.settings.lengthUnit ?? "cm" },
+    measurements: data.measurements.map((m) => ({ ...m, type: currentMeasurementType(m.type) })),
     programs: (data.programs ?? []).map((p) => ({ ...p, createdAt: iso(p.createdAt), archivedAt: iso(p.archivedAt) })),
     profile: { ...data.profile, createdAt: iso(data.profile.createdAt) },
     exercises: data.exercises.map((e) => ({ ...e, archivedAt: iso(e.archivedAt) })),

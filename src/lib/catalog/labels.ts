@@ -61,8 +61,22 @@ export const TRACKING_LABEL: Record<Tracking, string> = {
   weight_reps: "Peso y reps", reps: "Solo reps", time: "Tiempo", distance: "Distancia",
 };
 export const MEASUREMENT_LABEL: Record<MeasurementType, string> = {
-  chest: "Pecho", arm: "Brazo", waist: "Cintura", thigh: "Muslo", shoulders: "Hombros", hips: "Cadera",
+  neck: "Cuello", chest: "Pecho", shoulders: "Hombros", waist: "Cintura", hips: "Cadera",
+  biceps_l: "Bíceps izquierdo", biceps_r: "Bíceps derecho", forearm_l: "Antebrazo izquierdo", forearm_r: "Antebrazo derecho",
+  thigh_l: "Muslo izquierdo", thigh_r: "Muslo derecho", calf_l: "Pantorrilla izquierda", calf_r: "Pantorrilla derecha",
 };
+/** Zonas del cuerpo; las extremidades se registran por separado, izquierda y derecha (en ese orden). */
+export const MEASUREMENT_PARTS: { id: string; label: string; types: [MeasurementType] | [MeasurementType, MeasurementType] }[] = [
+  { id: "neck", label: "Cuello", types: ["neck"] },
+  { id: "shoulders", label: "Hombros", types: ["shoulders"] },
+  { id: "chest", label: "Pecho", types: ["chest"] },
+  { id: "waist", label: "Cintura", types: ["waist"] },
+  { id: "hips", label: "Cadera", types: ["hips"] },
+  { id: "biceps", label: "Bíceps", types: ["biceps_l", "biceps_r"] },
+  { id: "forearm", label: "Antebrazo", types: ["forearm_l", "forearm_r"] },
+  { id: "thigh", label: "Muslo", types: ["thigh_l", "thigh_r"] },
+  { id: "calf", label: "Pantorrilla", types: ["calf_l", "calf_r"] },
+];
 export const GOAL_LABEL: Record<Goal, string> = {
   muscle: "Ganar músculo", strength: "Ganar fuerza", fat_loss: "Perder grasa", maintain: "Mantenerme en forma",
 };
