@@ -20,6 +20,9 @@ export function addDays(date: LocalDate, days: number): LocalDate {
   return d.toISOString().slice(0, 10);
 }
 
+/** Días enteros de `from` a `to` (negativo si `to` es anterior). */
+export const daysBetween = (from: LocalDate, to: LocalDate) => Math.round((toUtc(to).getTime() - toUtc(from).getTime()) / 86_400_000);
+
 /** Día de la semana ISO: 1 = lunes … 7 = domingo. */
 export function isoWeekday(date: LocalDate): number {
   return toUtc(date).getUTCDay() || 7;

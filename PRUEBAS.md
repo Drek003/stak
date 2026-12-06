@@ -88,6 +88,8 @@ La racha cuenta semanas en las que cumples la meta (por ejemplo, 6 entrenos). Co
 - [ ] Define una meta de peso y mira la barra de progreso.
 - [ ] En Medidas, añade, edita y elimina una medición.
 - [ ] Zonas: Cuello, Hombros, Pecho, Cintura, Cadera, Bíceps, Antebrazo, Muslo y Pantorrilla. En las cuatro últimas elige **Izquierdo** o **Derecho**: cada lado tiene su propio historial y debajo del valor ves el del otro lado.
+- [ ] En Medidas, la gráfica de línea muestra la evolución por fecha; cambia el periodo (3M · 6M · 1A · Todo) y el cambio del encabezado se ajusta. En bíceps, antebrazo, muslo y pantorrilla se dibujan los dos lados con su leyenda.
+- [ ] En "Todas las zonas" ves el último valor y el cambio de cada medida; tocar una fila abre esa zona.
 - [ ] En Ajustes → **Medidas corporales** cambia entre cm (por defecto) e in: los valores y registros se convierten y el peso no cambia.
 - [ ] En Perfil, cambia tu nombre y tu objetivo.
 - [ ] En Ajustes, cambia a `kg`: todos los pesos se ven convertidos.

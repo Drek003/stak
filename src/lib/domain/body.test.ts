@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { UserData } from "@/lib/data/types";
-import { currentMeasurementType, goalProgress, measurementChange, measurementsOf, monthlyMeasurements, weekAverage, weightInRange } from "./body";
+import { daysBetween } from "./dates";
+import { currentMeasurementType, goalProgress, measurementChange, measurementsInRange, measurementsOf, weekAverage, weightInRange } from "./body";
 import { exportCsv } from "./export";
 import { monthGrid } from "./stats";
 import { displayLength, displayWeight, toCm, toKg } from "./units";
@@ -43,12 +44,18 @@ describe("medidas", () => {
     { id: "d", type: "biceps_r" as const, valueCm: 35, date: "2026-12-03" },
     { id: "e", type: "biceps_l" as const, valueCm: 34, date: "2026-12-03" },
   ];
-  it("toma el último valor de cada uno de los 6 meses", () => {
-    expect(monthlyMeasurements(list, "chest", "2026-12-05").map((m) => m.valueCm)).toEqual([100, null, null, null, null, 102]);
+  it("cuenta los días entre fechas", () => {
+    expect([daysBetween("2026-12-01", "2026-12-06"), daysBetween("2026-12-06", "2026-12-06"), daysBetween("2026-12-06", "2026-12-01")]).toEqual([5, 0, -5]);
+  });
+  it("filtra los registros por periodo", () => {
+    expect(measurementsInRange(list, "chest", "2026-12-05", 91).map((m) => m.valueCm)).toEqual([101, 102]);
+    expect(measurementsInRange(list, "chest", "2026-12-05", null).map((m) => m.valueCm)).toEqual([100, 101, 102]);
   });
   it("calcula el cambio en 6 meses", () => {
     expect(measurementChange(list, "chest", "2026-12-05")).toBe(2);
     expect(measurementChange(list, "biceps_r", "2026-12-05")).toBeNull();
+    expect(measurementChange(list, "chest", "2026-12-05", 91)).toBe(1);
+    expect(measurementChange(list, "chest", "2026-12-05", null)).toBe(2);
   });
   it("cada lado de una extremidad se registra por separado", () => {
     expect(measurementsOf(list, "biceps_r").map((m) => m.valueCm)).toEqual([35]);

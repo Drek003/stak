@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { NumberField } from "@/components/number-field";
-import { BarChart } from "@/components/ui/charts";
+import { TrendChart, type TrendSeries } from "@/components/ui/charts";
 import { Icon } from "@/components/ui/icon";
 import { Segmented } from "@/components/ui/choices";
-import { card, Chips, PageHeader, roundButton } from "@/components/ui/kit";
+import { card, Chips, Delta, PageHeader, Ranges, roundButton } from "@/components/ui/kit";
 import { buttonStyles, Screen } from "@/components/ui/screen";
 import { Sheet } from "@/components/ui/sheet";
 import { withParams } from "@/components/with-params";
@@ -15,8 +16,9 @@ import { deleteMeasurement, saveMeasurement } from "@/lib/data/actions";
 import { newId } from "@/lib/data/id";
 import { useData } from "@/lib/data/store";
 import type { Measurement, MeasurementType } from "@/lib/data/types";
-import { measurementChange, measurementsOf, monthlyMeasurements } from "@/lib/domain/body";
-import { monthName, relativeDate, signed } from "@/lib/domain/format";
+import { measurementChange, MEASUREMENT_RANGES, measurementsInRange, measurementsOf, type MeasurementRange, rangeDays } from "@/lib/domain/body";
+import { addDays, daysBetween } from "@/lib/domain/dates";
+import { relativeDate, shortDate, signed } from "@/lib/domain/format";
 import type { LengthUnit } from "@/lib/domain/types";
 import { displayLength, round1, toCm } from "@/lib/domain/units";
 import { useToday } from "@/lib/hooks";
@@ -28,6 +30,8 @@ const START: Record<MeasurementType, number> = {
   biceps_l: 33, biceps_r: 33, forearm_l: 28, forearm_r: 28, thigh_l: 57, thigh_r: 57, calf_l: 38, calf_r: 38,
 };
 const LIMIT: Record<LengthUnit, number> = { in: 120, cm: 300 };
+const SERIES_COLOR = ["#f5f5f7", "#0a84ff"];
+const RANGE_TEXT: Record<MeasurementRange, string> = { "91": "3 meses", "183": "6 meses", "365": "1 año", all: "total" };
 const SIDES = [{ value: "0", label: "Izquierdo" }, { value: "1", label: "Derecho" }];
 
 /** − valor + con paso de 0,1 pulgadas o 0,5 cm; también se puede escribir. */
@@ -57,9 +61,27 @@ function Measurements() {
   const other = otherType ? measurementsOf(data.measurements, otherType).at(-1) : undefined;
   const records = measurementsOf(data.measurements, type);
   const current = records.at(-1);
-  const change = measurementChange(data.measurements, type, today);
-  const months = monthlyMeasurements(data.measurements, type, today);
-  const shown = months.flatMap((m) => (m.valueCm === null ? [] : [displayLength(m.valueCm, unit)]));
+  const [range, setRange] = useState<MeasurementRange>("183");
+  const days = rangeDays(range);
+  const change = measurementChange(data.measurements, type, today, days);
+  // Una línea por lado en las extremidades; una sola en el resto.
+  const lines = part.types.map((t, i) => ({
+    label: part.types.length === 2 ? SIDES[i].label : MEASUREMENT_LABEL[t],
+    color: SERIES_COLOR[part.types.length === 2 ? i : 0],
+    records: measurementsInRange(data.measurements, t, today, days),
+  }));
+  const first = lines.flatMap((l) => l.records.map((r) => r.date)).sort()[0] ?? today;
+  const origin = days === null ? first : addDays(today, -days);
+  const series: TrendSeries[] = lines
+    .filter((l) => l.records.length > 0)
+    .map((l) => ({
+      label: l.label,
+      color: l.color,
+      points: l.records.map((r) => {
+        const value = displayLength(r.valueCm, unit);
+        return { x: daysBetween(origin, r.date), y: value, text: `${value.toFixed(1)} ${unit}, ${shortDate(r.date)}` };
+      }),
+    }));
 
   // El valor nuevo parte del último registrado de la medida elegida.
   const base = displayLength(current?.valueCm ?? START[type], unit);
@@ -106,7 +128,7 @@ function Measurements() {
           <span className="text-sm text-fg-dim">{unit}</span>
           {change !== null && (
             <span className="ml-auto text-[13px] font-semibold text-fg-soft">
-              {signed(unit === "in" ? displayLength(change, unit) : change)} {unit} en 6 meses
+              {signed(unit === "in" ? displayLength(change, unit) : change)} {unit} · {RANGE_TEXT[range]}
             </span>
           )}
         </p>
@@ -115,24 +137,57 @@ function Measurements() {
             {side === 0 ? "Derecho" : "Izquierdo"}: {other ? `${displayLength(other.valueCm, unit).toFixed(1)} ${unit}` : "sin registros"}
           </p>
         )}
-        {shown.length > 0 && (
-          <div className="mt-4">
-            <BarChart
-              label={`${MEASUREMENT_LABEL[type]} en los últimos 6 meses`}
-              height={110}
-              min={Math.min(...shown) * 0.9}
-              bars={months.map((m, i) => {
-                const value = m.valueCm === null ? 0 : displayLength(m.valueCm, unit);
-                return {
-                  label: monthName(Number(m.month.slice(5)) - 1).slice(0, 3),
-                  value,
-                  text: value ? String(value) : undefined,
-                  highlight: i === months.length - 1,
-                };
-              })}
+        <div className="mt-4">
+          {series.length ? (
+            <TrendChart
+              label={`${MEASUREMENT_LABEL[type]} en el periodo`}
+              series={series}
+              xMin={0}
+              xMax={daysBetween(origin, today)}
+              startLabel={shortDate(origin)}
+              endLabel={shortDate(today)}
+              format={(v) => v.toFixed(1)}
             />
-          </div>
-        )}
+          ) : (
+            <p className="py-8 text-center text-sm text-fg-muted">Sin registros en este periodo.</p>
+          )}
+        </div>
+        <Ranges label="Periodo" value={range} onChange={setRange} options={[...MEASUREMENT_RANGES]} className="mt-3 bg-surface" />
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="px-1 text-[13px] font-medium text-fg-muted">Todas las zonas · {range === "all" ? "todo el historial" : RANGE_TEXT[range]}</h2>
+        <ul className={`${card} divide-y divide-line px-4.5`}>
+          {MEASUREMENT_PARTS.map((p) => (
+            <li key={p.id}>
+              <Link
+                href={`/medidas?tipo=${p.types[side] ?? p.types[0]}`}
+                replace
+                scroll={false}
+                aria-current={p.id === part.id ? "true" : undefined}
+                className="flex min-h-14 items-center gap-3 py-2"
+              >
+                <span className={`flex-1 text-sm font-semibold ${p.id === part.id ? "text-accent" : ""}`}>{p.label}</span>
+                <span className="flex flex-col items-end gap-0.5">
+                  {p.types.map((t, i) => {
+                    const latest = measurementsOf(data.measurements, t).at(-1);
+                    const diff = measurementChange(data.measurements, t, today, days);
+                    return (
+                      <span key={t} className="flex items-baseline gap-2 text-[13px]">
+                        {p.types.length === 2 && <span className="text-fg-dim">{i === 0 ? "Izq" : "Der"}</span>}
+                        <span className="font-bold">{latest ? `${displayLength(latest.valueCm, unit).toFixed(1)} ${unit}` : "—"}</span>
+                        <span className="w-14 text-right">
+                          <Delta value={diff === null ? null : round1(displayLength(diff, unit))} suffix="" digits={1} />
+                        </span>
+                      </span>
+                    );
+                  })}
+                </span>
+                <Icon name="chevron" size={15} />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className={`${card} flex flex-none flex-col gap-3 px-4.5 py-4`}>

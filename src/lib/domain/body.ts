@@ -1,6 +1,5 @@
 import type { BodyWeight, Measurement, MeasurementType } from "@/lib/data/types";
 import { addDays, toLocalDate } from "./dates";
-import { shiftMonth } from "./stats";
 import type { LocalDate, Units } from "./types";
 
 // Peso y medidas (M8). Las listas llegan ordenadas de lo más antiguo a lo más nuevo.
@@ -32,17 +31,22 @@ export const currentMeasurementType = (type: string) => (LEGACY_MEASUREMENT[type
 export const measurementsOf = (list: Measurement[], type: MeasurementType) =>
   list.filter((m) => m.type === type).sort((a, b) => a.date.localeCompare(b.date));
 
-/** Último valor de cada uno de los últimos 6 meses; null si ese mes no se midió. */
-export function monthlyMeasurements(list: Measurement[], type: MeasurementType, today: LocalDate) {
-  const own = measurementsOf(list, type);
-  return Array.from({ length: 6 }, (_, i) => {
-    const month = shiftMonth(today.slice(0, 7), i - 5);
-    return { month, valueCm: own.filter((m) => m.date.startsWith(month)).at(-1)?.valueCm ?? null };
-  });
-}
+/** Periodos de la gráfica de medidas: días hacia atrás desde hoy, o null para todo el historial. */
+export const MEASUREMENT_RANGES = [
+  { value: "91", label: "3M" },
+  { value: "183", label: "6M" },
+  { value: "365", label: "1A" },
+  { value: "all", label: "Todo" },
+] as const;
+export type MeasurementRange = (typeof MEASUREMENT_RANGES)[number]["value"];
+export const rangeDays = (range: MeasurementRange): number | null => (range === "all" ? null : Number(range));
 
-/** Cambio frente a la primera medida de los últimos 6 meses, o null si no hay con qué comparar. */
-export function measurementChange(list: Measurement[], type: MeasurementType, today: LocalDate): number | null {
-  const recent = measurementsOf(list, type).filter((m) => m.date >= addDays(today, -183));
+/** Registros de una medida dentro del periodo (días hacia atrás desde hoy; null = todos). */
+export const measurementsInRange = (list: Measurement[], type: MeasurementType, today: LocalDate, days: number | null) =>
+  measurementsOf(list, type).filter((m) => days === null || m.date >= addDays(today, -days));
+
+/** Cambio entre el primer y el último registro del periodo, o null si no hay con qué comparar. */
+export function measurementChange(list: Measurement[], type: MeasurementType, today: LocalDate, days: number | null = 183): number | null {
+  const recent = measurementsInRange(list, type, today, days);
   return recent.length > 1 ? recent.at(-1)!.valueCm - recent[0].valueCm : null;
 }
