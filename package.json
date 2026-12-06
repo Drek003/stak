@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "catalog": "node --env-file-if-exists=.env.local scripts/import-exercises.mjs"
+    "catalog": "node --env-file-if-exists=.env.local scripts/import-exercises.mjs",
+    "media": "node scripts/copy-media.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

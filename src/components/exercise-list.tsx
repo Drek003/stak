@@ -3,18 +3,36 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
+import { GearPreview, MusclePreview } from "@/components/ui/previews";
 import { card } from "@/components/ui/kit";
 import { buttonStyles } from "@/components/ui/screen";
 import { Sheet } from "@/components/ui/sheet";
 import type { Exercise } from "@/lib/catalog";
-import { GEAR_LABEL, GEARS, GROUP_LABEL, MUSCLE_OPTIONS, MUSCLE_SECTIONS } from "@/lib/catalog/labels";
+import { GEAR_LABEL, GEARS, type Gear, GROUP_LABEL, MUSCLE_OPTIONS, MUSCLE_SECTIONS } from "@/lib/catalog/labels";
 import { gearOf, searchExercises } from "@/lib/catalog/search";
+import { MEDIA_ENABLED, thumbUrl } from "@/lib/media";
 
 export const equipmentText = (e: Exercise) => GEAR_LABEL[gearOf(e)];
 export const exerciseSubtitle = (e: Exercise) => `${GROUP_LABEL[e.group]} · ${equipmentText(e)}`;
 
 export const initials = (name: string) =>
   name.split(/\s+/).map((w) => w.replace(/^[^\p{L}\p{N}]+/u, "")).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || name.slice(0, 2).toUpperCase();
+
+/** Miniatura del ejercicio si hay medios; si no (o si falla), sus iniciales. */
+export function ExerciseThumb({ exercise, className = "size-10" }: { exercise: Exercise; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  const photo = MEDIA_ENABLED && !exercise.custom && !failed;
+  return (
+    <span aria-hidden className={`flex ${className} flex-none items-center justify-center overflow-hidden rounded-xl ${photo ? "bg-white" : "bg-surface text-[13px] font-bold text-fg-soft"}`}>
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- imagen estática de 180 px, sin necesidad de optimizar
+        <img src={thumbUrl(exercise.key)} alt="" width={180} height={180} loading="lazy" decoding="async" onError={() => setFailed(true)} className="size-full object-cover" />
+      ) : (
+        initials(exercise.name)
+      )}
+    </span>
+  );
+}
 
 export interface Filters {
   query: string;
@@ -72,9 +90,10 @@ function FilterSheet({ kind, filters, list, onApply, onClose }: {
                         type="button"
                         aria-pressed={on}
                         onClick={() => setDraft((now) => toggled(now, item.value))}
-                        className={`flex min-h-14 w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-left text-[15px] font-semibold ${on ? "border-fg bg-fg text-ink" : "border-line bg-card text-fg"}`}
+                        className={`flex min-h-16 w-full cursor-pointer items-center gap-2.5 rounded-2xl border px-2.5 py-2 text-left text-[14px] leading-tight font-semibold ${on ? "border-fg bg-surface" : "border-line bg-card"} text-fg`}
                       >
-                        <span>{item.label}</span>
+                        {kind === "muscles" ? <MusclePreview muscle={item.value} /> : <GearPreview gear={item.value as Gear} />}
+                        <span className="min-w-0 flex-1">{item.label}</span>
                         {on && <Icon name="check" size={16} strokeWidth={3} />}
                       </button>
                     </li>
@@ -174,7 +193,7 @@ export function ExerciseRows({ list, href, onPick, selected }: {
           const checked = selected?.has(e.key);
           const content = (
             <>
-              <span aria-hidden className="flex size-10 flex-none items-center justify-center rounded-xl bg-surface text-[13px] font-bold text-fg-soft">{initials(e.name)}</span>
+              <ExerciseThumb exercise={e} />
               <span className="min-w-0 flex-1 text-left">
                 <span className="block truncate text-[15px] font-semibold first-letter:uppercase">{e.name}</span>
                 <span className="block truncate text-xs text-fg-muted">{exerciseSubtitle(e)}{e.custom ? " · Propio" : ""}</span>

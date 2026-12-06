@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { exerciseSubtitle, equipmentText, initials } from "@/components/exercise-list";
-import { Notes, Technique } from "@/components/exercise-info";
+import { ExerciseThumb, exerciseSubtitle, equipmentText } from "@/components/exercise-list";
+import { ExerciseGif, Notes, Technique } from "@/components/exercise-info";
 import { LineChart } from "@/components/ui/charts";
 import { card, Empty, LinkRow, PageHeader, Ranges, roundButton, Rows } from "@/components/ui/kit";
 import { buttonStyles, Screen } from "@/components/ui/screen";
@@ -95,6 +95,8 @@ function ExerciseDetail() {
         )}
       </div>
 
+      <ExerciseGif key={exercise.key} exercise={exercise} />
+
       {history.length === 0 ? (
         <Empty title="Sin registros todavía" text="Cuando lo hagas en un entreno verás aquí tu progreso y tus récords." />
       ) : (
@@ -155,7 +157,7 @@ function ExerciseDetail() {
             {alternatives.map((e) => (
               <li key={e.key}>
                 <Link href={`/ejercicios/detalle?id=${e.key}`} className="flex min-h-16 items-center gap-3">
-                  <span aria-hidden className="flex size-10 flex-none items-center justify-center rounded-xl bg-surface text-[13px] font-bold text-fg-soft">{initials(e.name)}</span>
+                  <ExerciseThumb exercise={e} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-semibold first-letter:uppercase">{e.name}</span>
                     <span className="block text-xs text-fg-muted">{exerciseSubtitle(e)}</span>

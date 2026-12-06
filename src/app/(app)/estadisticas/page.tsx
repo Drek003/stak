@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { initials } from "@/components/exercise-list";
+import { ExerciseThumb } from "@/components/exercise-list";
 import { Segmented } from "@/components/ui/choices";
 import { BarChart } from "@/components/ui/charts";
 import { Icon } from "@/components/ui/icon";
@@ -152,7 +152,7 @@ export default function Statistics() {
             {top.map(({ exercise, volumeKg }) => (
               <li key={exercise}>
                 <Link href={`/ejercicios/detalle?id=${exercise}`} className="flex min-h-16 items-center gap-3">
-                  <span aria-hidden className="flex size-10 flex-none items-center justify-center rounded-xl bg-surface text-[13px] font-bold text-fg-soft">{initials(get(exercise).name)}</span>
+                  <ExerciseThumb exercise={get(exercise)} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-semibold first-letter:uppercase">{get(exercise).name}</span>
                     <span className="block text-xs text-fg-muted">{compact(volumeIn(volumeKg, units))} {unit}</span>

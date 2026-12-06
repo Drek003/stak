@@ -18,6 +18,7 @@ Con `.env.local` completo la app funciona **con cuenta** (Supabase). Sin esas va
 | `npm run typecheck` / `npm run lint` | Tipos y estilo |
 | `npm run build` / `npm start` | Build de producción (incluye el service worker) y servidor |
 | `npm run catalog` | Valida `../exercises-dataset` y genera `data/generated/exercises.json` |
+| `npm run media` | Copia las miniaturas y GIF del dataset a `public/media` (no se versiona) |
 
 ## Cómo guarda los datos
 
@@ -47,7 +48,7 @@ Todos los módulos tienen sus pantallas y lógica. «Probado» significa: prueba
 | --- | --- | --- |
 | M1 Acceso y onboarding | Registro, inicio de sesión, recuperación de contraseña, onboarding, legales | Apple y Google sin activar; correos de confirmación y recuperación sin probar |
 | M2 Perfil y ajustes | Perfil, edición, unidades, descanso, exportar CSV, cerrar sesión, eliminar cuenta | No se envían recordatorios; el CSV se descarga en vez de llegar por correo |
-| M3 Biblioteca | 1324 ejercicios con nombre en español e inglés (selector de idioma), búsqueda, filtros por equipo (18 tipos) y por músculo (19), ejercicios propios, notas, alternativas, técnica | Sin imágenes ni GIF (licencia, P-23); los nombres en español son una traducción mía, sin revisar por una persona (P-24) |
+| M3 Biblioteca | 1324 ejercicios con nombre en español e inglés (selector de idioma), búsqueda, filtros por equipo (18 tipos) y por músculo (19), ejercicios propios, notas, alternativas, técnica | Miniaturas y GIF solo con `NEXT_PUBLIC_EXERCISE_MEDIA=1` (licencia, P-23); los nombres en español son una traducción mía, sin revisar por una persona (P-24) |
 | M4 Rutinas y programas | Programas, rutinas propias, editor con reordenado | Las plantillas de programas necesitan que las valide un entrenador (P-02) |
 | M5 Entreno en vivo | Series, descanso con sonido y vibración, cambiar ejercicio, resumen y récords, sin conexión | El aviso de descanso con la app en segundo plano (P-10); en iPhone no hay vibración |
 | M6 Historial | Calendario, racha, editar y registrar entrenos pasados | — |
@@ -67,7 +68,7 @@ Todos los módulos tienen sus pantallas y lógica. «Probado» significa: prueba
 - **P-01:** pantalla «Crea tu cuenta» antes de «Plan listo» (el diseño no la tiene).
 - **P-19:** la persona elige en Ajustes si la semana empieza en lunes o domingo.
 - **P-24:** el dataset solo trae los nombres en inglés (las instrucciones sí vienen en español). `scripts/data-names-es.json` tiene los 1324 nombres en español; el selector de Ajustes elige cuál se muestra (preferencia del dispositivo, no viaja con la cuenta). Los pasos de técnica solo existen en español. La búsqueda entiende ambos idiomas.
-- **P-23:** no se copian imágenes ni GIF del dataset hasta tener licencia.
+- **P-23:** las miniaturas y GIF son de Gym visual (180×180, con atribución) y su uso depende de sus términos. Están en `public/media`, fuera de git, y la app solo los muestra con `NEXT_PUBLIC_EXERCISE_MEDIA=1`; en Vercel no están. Para publicarlos hace falta tu licencia y versionarlos o descargarlos en el build. Los filtros usan dibujos propios (`src/components/ui/previews.tsx`).
 - Con 5 días en Push · Pull · Legs, el sexto entreno pasa a descanso; con 7, se mantienen los 6 del programa.
 - `birth_date` es aproximada: el onboarding pide la edad.
 - Historial → «Tiempo» es el total acumulado (RF-M6-03); si debe ser solo del mes, hay que cambiarlo.
@@ -78,7 +79,7 @@ Todos los módulos tienen sus pantallas y lógica. «Probado» significa: prueba
 - Apple y Google no están activados en Supabase: los botones muestran un aviso.
 - SMTP propio (el integrado es muy limitado) y plantillas de correo en español.
 - Datos legales entre corchetes en `src/app/legal/page.tsx` y revisión legal (P-20).
-- Licencia de imágenes y GIF (P-23), traducción de nombres (P-24) y validación de los programas (P-02).
+- Licencia de imágenes y GIF (P-23): sin ella, la versión publicada no los muestra, traducción de nombres (P-24) y validación de los programas (P-02).
 - Recordatorios: el interruptor guarda la preferencia, pero no se envía ninguna notificación.
 - Las sesiones usan cookies que el navegador puede leer; RNF-04 pide `httpOnly`. Hay que decidir si se acepta o se cambia la arquitectura de acceso.
 - Si el servidor rechaza un cambio, queda pendiente y ese dispositivo deja de recibir datos de otros. Falta una forma de resolverlo desde la app.

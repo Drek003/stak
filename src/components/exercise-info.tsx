@@ -4,9 +4,25 @@ import { useEffect, useState } from "react";
 import { card } from "@/components/ui/kit";
 import { loadSteps, type Exercise } from "@/lib/catalog";
 import { saveNote } from "@/lib/data/actions";
+import { gifUrl, MEDIA_ATTRIBUTION, MEDIA_ENABLED, MEDIA_SIZE, thumbUrl } from "@/lib/media";
 import { useData } from "@/lib/data/store";
 
-/** Pasos en español del dataset. El GIF queda fuera hasta tener licencia (P-23). */
+/** GIF de demostración (180×180, © Gym visual). Con «reducir movimiento» se muestra la imagen fija. */
+export function ExerciseGif({ exercise }: { exercise: Exercise }) {
+  const [failed, setFailed] = useState(false);
+  if (!MEDIA_ENABLED || exercise.custom || failed) return null;
+  return (
+    <figure className="flex flex-none flex-col items-center gap-1.5">
+      <picture className="overflow-hidden rounded-3xl bg-white">
+        <source media="(prefers-reduced-motion: reduce)" srcSet={thumbUrl(exercise.key)} />
+        <img src={gifUrl(exercise.key)} alt={`Demostración: ${exercise.name}`} width={MEDIA_SIZE} height={MEDIA_SIZE} decoding="async" onError={() => setFailed(true)} className="block" />
+      </picture>
+      <figcaption className="text-[11px] text-fg-dim">{MEDIA_ATTRIBUTION}</figcaption>
+    </figure>
+  );
+}
+
+/** Pasos de la técnica en español, del dataset. */
 export function Technique({ exercise }: { exercise: Exercise }) {
   const [steps, setSteps] = useState<string[] | null>(null);
   const [failed, setFailed] = useState(false);
