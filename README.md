@@ -68,7 +68,7 @@ Todos los módulos tienen sus pantallas y lógica. «Probado» significa: prueba
 - **P-01:** pantalla «Crea tu cuenta» antes de «Plan listo» (el diseño no la tiene).
 - **P-19:** la persona elige en Ajustes si la semana empieza en lunes o domingo.
 - **P-24:** el dataset solo trae los nombres en inglés (las instrucciones sí vienen en español). `scripts/data-names-es.json` tiene los 1324 nombres en español; el selector de Ajustes elige cuál se muestra (preferencia del dispositivo, no viaja con la cuenta). Los pasos de técnica solo existen en español. La búsqueda entiende ambos idiomas.
-- **P-23:** las miniaturas y GIF son de Gym visual (180×180, con atribución) y su uso depende de sus términos. Están en `public/media`, fuera de git, y la app solo los muestra con `NEXT_PUBLIC_EXERCISE_MEDIA=1`; en Vercel no están. Para publicarlos hace falta tu licencia y versionarlos o descargarlos en el build. Los filtros usan dibujos propios (`src/components/ui/previews.tsx`).
+- **P-23:** las miniaturas y GIF son de Gym visual (180×180, con atribución) y su uso depende de sus términos. Están en `public/media`, fuera de git, y la app solo los muestra con `NEXT_PUBLIC_EXERCISE_MEDIA=1`; en Vercel no están. Para publicarlos hace falta tu licencia y versionarlos o descargarlos en el build. Los filtros usan los muñecos de músculo que aportó el equipo (`public/muscles`) e iconos SVG propios para el equipo (`src/components/ui/previews.tsx`).
 - Con 5 días en Push · Pull · Legs, el sexto entreno pasa a descanso; con 7, se mantienen los 6 del programa.
 - `birth_date` es aproximada: el onboarding pide la edad.
 - Historial → «Tiempo» es el total acumulado (RF-M6-03); si debe ser solo del mes, hay que cambiarlo.
