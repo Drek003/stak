@@ -11,7 +11,8 @@ const TERMS = [
   ["1. Uso de la app", "Stak te ayuda a planificar y registrar tus entrenamientos. Al crear una cuenta aceptas usarla de forma personal y conforme a estos términos."],
   ["2. Salud y seguridad", "Los planes y cargas sugeridas son orientativos y no sustituyen el consejo de un profesional de la salud. Consulta a tu médico antes de empezar un programa de ejercicio."],
   ["3. Tu cuenta", "Eres responsable de mantener seguras tus credenciales. Puedes eliminar tu cuenta en cualquier momento desde Ajustes."],
-  ["4. Contacto", "Escríbenos a [CORREO DE SOPORTE] para cualquier duda sobre estos términos."],
+  ["4. Créditos", "Las imágenes y animaciones de los ejercicios son © Gym visual — https://gymvisual.com/. Los nombres, categorías e instrucciones provienen de un dataset de código abierto (licencia MIT)."],
+  ["5. Contacto", "Escríbenos a [CORREO DE SOPORTE] para cualquier duda sobre estos términos."],
 ];
 const PRIVACY = [
   ["Qué datos guardamos", "Tus datos de perfil (edad, altura, peso), tus entrenamientos, medidas y preferencias de la app."],

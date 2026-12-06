@@ -2,9 +2,8 @@
 //
 //   npm run media -- [carpeta-del-dataset]
 //
-// Los archivos son propiedad de Gym visual y su uso depende de sus términos (ver NOTICE.md del
-// dataset). Por eso public/media está en .gitignore: no se sube al repositorio. La app solo los
-// muestra con NEXT_PUBLIC_EXERCISE_MEDIA=1.
+// Los archivos son propiedad de Gym visual (ver NOTICE.md del dataset): se usan a 180×180 y con su
+// atribución. La app solo los muestra con NEXT_PUBLIC_EXERCISE_MEDIA=1.
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 

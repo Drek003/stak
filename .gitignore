@@ -51,5 +51,3 @@ next-env.d.ts
 # catálogo generado por npm run catalog
 /data/generated/
 
-# miniaturas y GIF de Gym visual: propiedad de un tercero, se copian con `npm run media`
-/public/media/
