@@ -72,12 +72,16 @@ function MyRoutines({ showPrograms }: { showPrograms: () => void }) {
       )}
 
       <ul className="flex flex-col gap-2.5">
-        {routines.map((r) => (
-          <li key={r.id} className={`${card} flex items-center gap-3 pr-3.5`}>
+        {routines.map((r) => {
+          // Resalta las del programa activo: así se distinguen de una suelta con el mismo nombre.
+          const inProgram = Boolean(progress) && r.programId === data.program?.programId;
+          return (
+          <li key={r.id} className={`${card} flex items-center gap-3 pr-3.5 ${inProgram ? "!border-accent" : ""}`}>
             <Link href={`/rutinas/editar?id=${r.id}`} className="min-w-0 flex-1 py-4 pl-4.5">
               <span className="flex items-center gap-2">
                 <span className="truncate text-xl font-bold">{r.name}</span>
                 {r.id === todayId && <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold">HOY</span>}
+                {inProgram && <span className="flex-none rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-bold text-accent">PROGRAMA</span>}
               </span>
               <span className="mt-1 block text-[13px] text-fg-muted">
                 {r.exercises.length} {r.exercises.length === 1 ? "ejercicio" : "ejercicios"} · ~{routineMinutes(r.exercises)} min
@@ -93,7 +97,8 @@ function MyRoutines({ showPrograms }: { showPrograms: () => void }) {
               <Icon name="play" size={18} />
             </button>
           </li>
-        ))}
+          );
+        })}
       </ul>
       {dialog}
       <ConfirmSheet

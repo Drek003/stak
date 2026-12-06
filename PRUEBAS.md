@@ -62,7 +62,7 @@ Abre http://localhost:3000 en Chrome o Edge, pulsa F12 y activa la vista de móv
 - [ ] **Programas:** activa otro programa; sustituye las rutinas del anterior y conserva las tuyas.
 - [ ] **Desactivar:** en Mis rutinas (o dentro del programa) toca **Desactivar** y confirma. Te quedas sin programa activo y sin activar otro; las rutinas de un programa del catálogo pasan a ser tuyas.
 - [ ] **Programa propio:** en Programas toca **Crear mi programa**, ponle nombre y duración, guarda y agrega rutinas (cada una con sus días). Actívalo: sus rutinas aparecen en Mis rutinas. Desactívalo: se guardan dentro del programa. En el editor de una rutina suelta, el campo **Programa** la asigna a un programa propio (esa sí se mueve).
-- [ ] Dentro de un programa propio toca **Agregar rutinas que ya tengo**: elige una o varias. Se copian al programa y la original no cambia: al desactivar el programa, tus rutinas siguen en Mis rutinas.
+- [ ] Dentro de un programa propio toca **Agregar rutinas que ya tengo**: elige una o varias. Se copian al programa y la original no cambia: al desactivar el programa, tus rutinas siguen en Mis rutinas. Con el programa activo, sus rutinas salen resaltadas con la etiqueta PROGRAMA para distinguirlas de las sueltas.
 - [ ] Al empezar un entreno, el ejercicio actual muestra su miniatura (tócala para ver el GIF) y la lista «Siguiente» muestra la de cada ejercicio.
 - [ ] Elimina el programa propio: se archiva con sus rutinas y el historial no cambia.
 - [ ] **Ejercicios:** busca «sentadilla» y «squat».
