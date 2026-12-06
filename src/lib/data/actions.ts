@@ -61,6 +61,28 @@ export function deactivateProgram() {
   }));
 }
 
+/**
+ * Mete rutinas que ya existen en un programa propio. Las sueltas se mueven (dejan de ser
+ * sueltas); las que pertenecen a otro programa se copian, para no desarmarlo.
+ */
+export function addRoutinesToProgram(programId: string, routineIds: string[]) {
+  const data = useStore.getState().data;
+  if (!data) return;
+  const first = Math.max(-1, ...data.routines.filter((r) => r.programId === programId && !r.archivedAt).map((r) => r.position)) + 1;
+  const picked = routineIds
+    .map((id) => data.routines.find((r) => r.id === id && !r.archivedAt && r.programId !== programId))
+    .filter((r): r is Routine => Boolean(r));
+  const moved = picked.filter((r) => !r.programId);
+  const copies = picked
+    .filter((r) => r.programId)
+    .map((r) => ({ ...r, id: newId(), exercises: r.exercises.map((e) => ({ ...e, id: newId() })), createdAt: new Date().toISOString() }));
+  const next = [...moved, ...copies].map((r, i) => ({ ...r, programId, position: first + i }));
+  if (!next.length) return;
+  change(routineKeys(next), (d) => ({
+    routines: [...d.routines.map((r) => next.find((x) => x.id === r.id) ?? r), ...next.filter((x) => !d.routines.some((r) => r.id === x.id))],
+  }));
+}
+
 export function saveProgram(program: CustomProgram) {
   change(`cprogram:${program.id}`, (d) => ({ programs: upsert(d.programs, program) }));
 }

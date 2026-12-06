@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("idb-keyval", () => ({ get: async () => undefined, set: async () => {}, del: async () => {} }));
 
 import {
-  activateProgram, deactivateProgram, deleteMeasurement, deleteProgram, saveProgram, deleteSession, deleteWeight, saveExercise, saveMeasurement,
+  activateProgram, addRoutinesToProgram, deactivateProgram, deleteMeasurement, deleteProgram, saveProgram, deleteSession, deleteWeight, saveExercise, saveMeasurement,
   saveNote, saveRoutine, saveSession, saveWeight, updateProfile, updateSettings,
 } from "../../src/lib/data/actions.ts";
 import { newId } from "../../src/lib/data/id.ts";
@@ -203,6 +203,28 @@ describe("sincronización", () => {
     const { routines } = useStore.getState().data;
     expect(routines.filter((r) => r.programId === "full-body")).toEqual([]);
     expect(routines.filter((r) => r.name === "Full" && !r.programId && !r.archivedAt)).toHaveLength(1);
+    await expectServerToMatch();
+  });
+
+  it("mete rutinas ya creadas en otro programa: las sueltas se mueven y las de otro programa se copian", async () => {
+    const second = { id: newId(), name: "Segundo", weeks: 4, createdAt: "2026-12-06T11:00:00.000Z", archivedAt: null };
+    saveProgram(second);
+    const routines = () => useStore.getState().data.routines.filter((r) => !r.archivedAt);
+    const loose = routines().find((r) => r.name === "Full" && !r.programId);
+    const inFirst = routines().find((r) => r.programId === own.id);
+    addRoutinesToProgram(second.id, [loose.id, inFirst.id, "no-existe"]);
+    const inSecond = routines().filter((r) => r.programId === second.id);
+    expect(inSecond).toHaveLength(2);
+    expect(inSecond.map((r) => r.name).sort()).toEqual(["Día A", "Full"]);
+    expect(inSecond.find((r) => r.id === loose.id)).toBeDefined(); // la suelta se movió
+    const copy = inSecond.find((r) => r.name === "Día A");
+    expect(copy.id).not.toBe(inFirst.id); // la de otro programa se copió
+    expect(copy.exercises.map((e) => e.exercise)).toEqual(inFirst.exercises.map((e) => e.exercise));
+    expect(copy.exercises.some((e) => inFirst.exercises.some((x) => x.id === e.id))).toBe(false);
+    expect(routines().find((r) => r.id === inFirst.id).programId).toBe(own.id); // el original sigue en su programa
+    addRoutinesToProgram(second.id, [loose.id]); // repetir no duplica
+    expect(routines().filter((r) => r.programId === second.id)).toHaveLength(2);
+    await push();
     await expectServerToMatch();
   });
 

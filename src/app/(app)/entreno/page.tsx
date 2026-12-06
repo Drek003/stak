@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { equipmentText } from "@/components/exercise-list";
+import { equipmentText, ExerciseThumb } from "@/components/exercise-list";
+import { PreviewThumb } from "@/components/exercise-preview";
 import { ExerciseOptions } from "@/components/exercise-options";
 import { NumberField } from "@/components/number-field";
 import { Icon } from "@/components/ui/icon";
@@ -257,7 +258,8 @@ export default function WorkoutScreen() {
 
       {item && exercise ? (
         <section className={`${card} flex flex-none flex-col gap-3 px-2.5 py-3.5`}>
-          <div className="flex items-start gap-2 px-2">
+          <div className="flex items-start gap-3 px-2">
+            <PreviewThumb exercise={exercise} className="size-16" />
             <button type="button" onClick={() => setOptions(index)} className="min-w-0 flex-1 cursor-pointer text-left">
               <span className="block text-[22px] leading-[1.2] font-extrabold first-letter:uppercase">{exercise.name}</span>
               <span className="mt-1 block text-xs text-fg-muted">
@@ -292,7 +294,8 @@ export default function WorkoutScreen() {
           <ul className={`${card} divide-y divide-line px-4`}>
             {upcoming.map((e, i) => (
               <li key={e.id}>
-                <button type="button" onClick={() => setOptions(index + 1 + i)} className="flex min-h-14 w-full cursor-pointer items-center gap-3 text-left">
+                <button type="button" onClick={() => setOptions(index + 1 + i)} className="flex min-h-14 w-full cursor-pointer items-center gap-3 py-2 text-left">
+                  <ExerciseThumb exercise={get(e.exercise)} className="size-10" />
                   <span className="min-w-0 flex-1 truncate text-[15px] font-semibold first-letter:uppercase">{get(e.exercise).name}</span>
                   <span className="text-xs text-fg-muted">{e.sets.length} × {e.sets[0]?.reps ?? "—"}</span>
                   <Icon name="chevron" size={16} />

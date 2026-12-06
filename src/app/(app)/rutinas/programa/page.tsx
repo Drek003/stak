@@ -3,21 +3,87 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ExerciseThumb } from "@/components/exercise-list";
+import { Icon } from "@/components/ui/icon";
 import { card, Chips, FormHeader, useBack } from "@/components/ui/kit";
 import { ProgramWeek } from "@/components/ui/program-week";
 import { buttonStyles, Screen } from "@/components/ui/screen";
-import { ConfirmSheet } from "@/components/ui/sheet";
+import { ConfirmSheet, Sheet } from "@/components/ui/sheet";
 import { withParams } from "@/components/with-params";
 import { useExercises } from "@/lib/catalog";
-import { activateProgram, deactivateProgram, deleteProgram, saveProgram } from "@/lib/data/actions";
+import { activateProgram, addRoutinesToProgram, deactivateProgram, deleteProgram, saveProgram } from "@/lib/data/actions";
 import { newId } from "@/lib/data/id";
-import { customWeek, routinesOfProgram } from "@/lib/data/selectors";
+import { customWeek, programOf, routinesOfProgram } from "@/lib/data/selectors";
 import { useData } from "@/lib/data/store";
-import type { CustomProgram } from "@/lib/data/types";
+import type { CustomProgram, UserData } from "@/lib/data/types";
 import { WEEKDAY_LETTER } from "@/lib/domain/format";
 
 const WEEKS = [4, 6, 8, 10, 12, 16];
 const NAME_MAX = 40;
+
+/** Elegir rutinas que ya existen para meterlas en el programa. */
+function PickRoutines({ data, programId, onClose }: { data: UserData; programId: string; onClose: () => void }) {
+  const { get } = useExercises();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const available = data.routines.filter((r) => !r.archivedAt && r.programId !== programId);
+  const own = available.filter((r) => !r.programId);
+  const others = available.filter((r) => r.programId);
+  const toggle = (id: string) =>
+    setSelected((now) => {
+      const next = new Set(now);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
+  const row = (r: UserData["routines"][number], note: string) => {
+    const on = selected.has(r.id);
+    return (
+      <li key={r.id}>
+        <button type="button" aria-pressed={on} onClick={() => toggle(r.id)} className={`${card} flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left ${on ? "!border-accent" : ""}`}>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[17px] font-bold">{r.name}</span>
+            <span className="block text-xs text-fg-muted">
+              {r.exercises.length} {r.exercises.length === 1 ? "ejercicio" : "ejercicios"} · {note}
+            </span>
+            <span className="mt-1.5 flex gap-1">
+              {r.exercises.slice(0, 5).map((e) => <ExerciseThumb key={e.id} exercise={get(e.exercise)} className="size-8" />)}
+            </span>
+          </span>
+          <span aria-hidden className={`flex size-7 flex-none items-center justify-center rounded-full ${on ? "bg-accent text-white" : "border-2 border-dash"}`}>
+            {on && <Icon name="check" size={16} strokeWidth={3} />}
+          </span>
+        </button>
+      </li>
+    );
+  };
+
+  return (
+    <Sheet open onClose={onClose} title="Agregar rutinas que ya tienes" description="Las sueltas se mueven al programa y dejan de verse en Mis rutinas mientras no esté activo. Las de otro programa se copian.">
+      {own.length > 0 && (
+        <>
+          <h3 className="px-1 text-xs font-medium text-fg-muted">Mis rutinas</h3>
+          <ul className="flex flex-col gap-2">{own.map((r) => row(r, "se mueve"))}</ul>
+        </>
+      )}
+      {others.length > 0 && (
+        <>
+          <h3 className="px-1 text-xs font-medium text-fg-muted">De otros programas</h3>
+          <ul className="flex flex-col gap-2">{others.map((r) => row(r, `de ${programOf(data, r.programId!)?.name ?? "otro programa"} · se copia`))}</ul>
+        </>
+      )}
+      <button
+        type="button"
+        disabled={selected.size === 0}
+        onClick={() => {
+          addRoutinesToProgram(programId, [...selected]);
+          onClose();
+        }}
+        className={`${buttonStyles.primary} sticky bottom-0 cursor-pointer`}
+      >
+        {selected.size ? `Agregar ${selected.size} ${selected.size === 1 ? "rutina" : "rutinas"}` : "Selecciona rutinas"}
+      </button>
+    </Sheet>
+  );
+}
 
 function ProgramEditor() {
   const id = useSearchParams().get("id");
@@ -31,6 +97,7 @@ function ProgramEditor() {
     () => original ?? { id: newId(), name: "", weeks: 8, createdAt: new Date().toISOString(), archivedAt: null },
   );
   const [error, setError] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
   const [confirm, setConfirm] = useState<"activate" | "deactivate" | "delete" | null>(null);
 
   const routines = original ? routinesOfProgram(data, original.id) : [];
@@ -114,7 +181,11 @@ function ProgramEditor() {
           <button type="button" onClick={() => go(`/rutinas/editar?programa=${draft.id}`)} className="h-14 flex-none cursor-pointer rounded-3xl border-[1.5px] border-dashed border-dash text-[15px] font-semibold text-fg-soft">
             + Agregar rutina
           </button>
-          <p className="px-2 text-center text-xs text-fg-dim">Las rutinas sueltas que ya tienes también se pueden mover aquí desde su pantalla de edición.</p>
+          {data.routines.some((r) => !r.archivedAt && r.programId !== original.id) && (
+            <button type="button" onClick={() => setPicking(true)} className={`${buttonStyles.ghost} cursor-pointer bg-surface !text-fg`}>
+              Agregar rutinas que ya tengo
+            </button>
+          )}
 
           {active ? (
             <button type="button" onClick={() => setConfirm("deactivate")} className={`${buttonStyles.ghost} cursor-pointer bg-surface !text-fg`}>Desactivar programa</button>
@@ -127,6 +198,7 @@ function ProgramEditor() {
         </>
       )}
 
+      {picking && original && <PickRoutines data={data} programId={original.id} onClose={() => setPicking(false)} />}
       <ConfirmSheet
         open={confirm === "activate"}
         onClose={() => setConfirm(null)}
