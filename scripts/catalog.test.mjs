@@ -16,8 +16,12 @@ describe("transformación del catálogo", () => {
     expect(transform(record({ body_part: "waist", equipment: "body weight" })).tracking_type).toBe("reps");
     expect(transform(record({ body_part: "cardio", equipment: "body weight" })).tracking_type).toBe("time");
     expect(transform(record({ body_part: "neck", equipment: "tire" }))).toMatchObject({
-      muscle_group: "shoulders", equipment: "other",
+      muscle_group: "shoulders", equipment: "other", gear: "other",
     });
+    // El equipo para filtrar es más fino que el enum de la base.
+    expect(transform(record({ equipment: "smith machine" }))).toMatchObject({ equipment: "machine", gear: "smith" });
+    expect(transform(record({ equipment: "ez barbell" }))).toMatchObject({ equipment: "barbell", gear: "ez_barbell" });
+    expect(transform(record({ equipment: "resistance band" }))).toMatchObject({ equipment: "other", gear: "band" });
   });
   it("falla ante un body_part desconocido", () => {
     expect(() => transform(record({ body_part: "tail" }))).toThrow(/tail/);

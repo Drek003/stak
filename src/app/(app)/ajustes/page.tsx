@@ -12,6 +12,7 @@ import { today, updateSettings } from "@/lib/data/actions";
 import { clearDevice } from "@/lib/data/bootstrap";
 import { useData, useStore } from "@/lib/data/store";
 import { syncNow } from "@/lib/data/sync";
+import { LANGUAGES, setLanguage, useLanguage } from "@/lib/i18n/language";
 import { exportCsv } from "@/lib/domain/export";
 import { clock } from "@/lib/domain/format";
 import { supabase } from "@/lib/supabase/client";
@@ -37,6 +38,7 @@ export default function Settings() {
   const syncError = useStore((s) => s.syncError);
   const training = useStore((s) => s.workout !== null);
   const { get, loading } = useExercises();
+  const language = useLanguage();
   const [sheet, setSheet] = useState<"rest" | "signout" | "delete" | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -109,12 +111,18 @@ export default function Settings() {
           />
         </div>
         <div className="flex min-h-15 items-center gap-2">
+          <span className="flex-1 text-[15px]">Idioma</span>
+          <Segmented label="Idioma de los nombres de ejercicios" value={language} onChange={setLanguage} options={LANGUAGES} />
+        </div>
+        <div className="flex min-h-15 items-center gap-2">
           <span className="flex-1 text-[15px]">Descanso por defecto</span>
           <button type="button" onClick={() => setSheet("rest")} className="h-10 cursor-pointer rounded-full bg-surface px-4 text-sm font-semibold">
             {clock(settings.defaultRestSec)} min
           </button>
         </div>
       </section>
+
+      <p className="-mt-1 px-2 text-xs text-fg-dim">El idioma cambia los nombres de los ejercicios. El resto de la app, por ahora, está en español. Se guarda en este dispositivo.</p>
 
       <SectionLabel>Recordatorios</SectionLabel>
       <section className={`${card} flex-none divide-y divide-line px-4.5`}>

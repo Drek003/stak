@@ -73,6 +73,7 @@ async function uploadToSupabase() {
       delete row.secondary_muscles;
       delete row.steps_es;
       delete row.name_es;
+      delete row.gear; // Solo lo usa el catálogo de la app.
       return row;
     });
     for (const row of ok(await db.from("exercises").upsert(records, { onConflict: "source_id" }).select("id, source_id"))) {

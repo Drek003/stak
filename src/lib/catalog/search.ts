@@ -1,4 +1,5 @@
 import type { Equipment, MuscleGroup, Tracking } from "@/lib/data/types";
+import { MUSCLE_OPTIONS, type Gear } from "./labels";
 
 export interface ExerciseInfo {
   key: string;
@@ -8,8 +9,8 @@ export interface ExerciseInfo {
   target?: string;
   secondary: string[];
   equipment: Equipment;
-  /** Equipo original del dataset, para variantes como la barra Z. */
-  detail?: string;
+  /** Equipo con más detalle (barra Z, máquina Smith…); si falta, es `equipment`. */
+  gear?: Gear;
   tracking: Tracking;
   alternatives: string[];
   custom: boolean;
@@ -19,7 +20,7 @@ export interface ExerciseInfo {
 /** Minúsculas y sin tildes (RF-M3-02). */
 export const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 
-// Mientras no estén traducidos los nombres (P-24), se busca en español por equivalencias.
+// El dataset solo trae nombres en inglés: se busca en español por equivalencias, además del nombre traducido.
 const SYNONYMS: [RegExp, string][] = [
   [/squat/, "sentadilla"], [/bench press/, "press de banca press banca"], [/deadlift/, "peso muerto"],
   [/romanian/, "rumano"], [/pull-?up|chin-?up/, "dominadas"], [/\brow\b/, "remo"], [/lunge/, "zancada estocada desplante"],
@@ -42,15 +43,37 @@ export function searchText(name: string, nameEn = ""): string {
 
 const STOPWORDS = new Set(["de", "con", "en", "el", "la", "al", "a"]);
 
+export interface ExerciseFilter {
+  /** `target` del dataset (pectorals, lats…). Vacío o ausente = todos. */
+  muscles?: string[];
+  /** Equipo (barbell, smith…). Vacío o ausente = todos. */
+  gears?: string[];
+}
+
+type Searchable = {
+  name: string; text: string; group: MuscleGroup; target?: string; equipment: Equipment; gear?: string;
+};
+
+export const gearOf = (e: { equipment: Equipment; gear?: Gear }): Gear => e.gear ?? e.equipment;
+
+const GROUP_OF = new Map(MUSCLE_OPTIONS.map((m) => [m.value, m.group]));
+
+/** Los ejercicios propios no tienen músculo concreto: cuentan en los músculos de su grupo. */
+export function matchesMuscle(e: { group: MuscleGroup; target?: string }, muscles: string[] | undefined) {
+  if (!muscles?.length) return true;
+  return muscles.some((m) => (e.target ? e.target === m : GROUP_OF.get(m) === e.group));
+}
+
+export const matchesGear = (e: { equipment: Equipment; gear?: string }, gears: string[] | undefined) =>
+  !gears?.length || gears.includes(e.gear ?? e.equipment);
+
 /** Todas las palabras buscadas deben aparecer; primero los que empiezan por la búsqueda. */
-export function searchExercises<T extends { name: string; text: string; group: MuscleGroup }>(
-  list: T[],
-  query: string,
-  group?: MuscleGroup | null,
-): T[] {
+export function searchExercises<T extends Searchable>(list: T[], query: string, filter: ExerciseFilter = {}): T[] {
   const q = normalize(query);
   const words = q.split(/\s+/).filter((w) => w && !STOPWORDS.has(w));
-  const found = list.filter((e) => (!group || e.group === group) && words.every((w) => e.text.includes(w)));
+  const found = list.filter(
+    (e) => matchesMuscle(e, filter.muscles) && matchesGear(e, filter.gears) && words.every((w) => e.text.includes(w)),
+  );
   if (!q) return found;
   const rank = (e: T) => (normalize(e.name).startsWith(q) ? 0 : 1);
   return found.sort((a, b) => rank(a) - rank(b) || a.name.length - b.name.length);

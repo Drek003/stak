@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Notes, Technique } from "@/components/exercise-info";
-import { ExerciseFilters, ExerciseRows, exerciseSubtitle, type Filters } from "@/components/exercise-list";
+import { ExerciseFilters, ExerciseRows, exerciseSubtitle, noFilters, type Filters } from "@/components/exercise-list";
 import { Icon } from "@/components/ui/icon";
 import { LinkRow, roundButton, Rows } from "@/components/ui/kit";
 import { buttonStyles } from "@/components/ui/screen";
@@ -24,9 +24,9 @@ export function ExerciseOptions({ item, index, current, subtitle, onClose }: {
   const { get, list } = useExercises();
   const exercise = get(item.exercise);
   const [view, setView] = useState<"menu" | "swap" | "notes">("menu");
-  const [filters, setFilters] = useState<Filters>({ query: "", group: "all" });
+  const [filters, setFilters] = useState<Filters>(noFilters);
   const found = useMemo(
-    () => searchExercises(list, filters.query, filters.group === "all" ? null : filters.group),
+    () => searchExercises(list, filters.query, filters),
     [list, filters],
   );
   const alternatives = exercise.alternatives.map(get).filter((e) => !e.archived);
@@ -103,7 +103,7 @@ export function ExerciseOptions({ item, index, current, subtitle, onClose }: {
               <h3 className="px-1 text-xs font-medium text-fg-muted">O elige cualquier otro</h3>
             </>
           )}
-          <ExerciseFilters value={filters} onChange={setFilters} />
+          <ExerciseFilters value={filters} list={list} onChange={setFilters} />
           <ExerciseRows list={found} onPick={swap} />
         </>
       )}

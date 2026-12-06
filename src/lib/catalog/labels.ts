@@ -10,6 +10,53 @@ export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   band: "Banda", kettlebell: "Kettlebell", weighted: "Con lastre", stability_ball: "Fitball", other: "Otro",
 };
 export const EQUIPMENT = Object.keys(EQUIPMENT_LABEL) as Equipment[];
+
+/** Equipo del catálogo con más detalle que `Equipment`: sirve para mostrar y para filtrar. */
+export type Gear = Equipment | "ez_barbell" | "smith" | "sled" | "medicine_ball" | "assisted" | "rope" | "roller" | "bosu";
+export const GEAR_LABEL: Record<Gear, string> = {
+  ...EQUIPMENT_LABEL, ez_barbell: "Barra Z", smith: "Máquina Smith", sled: "Trineo", medicine_ball: "Balón medicinal",
+  assisted: "Asistido", rope: "Cuerda", roller: "Rodillo", bosu: "Bosu",
+};
+/** Orden en el filtro: lo más habitual primero y «Otro» al final. */
+export const GEARS: Gear[] = [
+  "body_weight", "dumbbell", "barbell", "ez_barbell", "cable", "machine", "smith", "kettlebell", "band", "weighted",
+  "stability_ball", "medicine_ball", "bosu", "assisted", "sled", "rope", "roller", "other",
+];
+
+export interface MuscleOption { value: string; label: string; group: MuscleGroup }
+/** Músculos del filtro: el `target` del dataset, agrupados como en la biblioteca de otras apps. */
+export const MUSCLE_SECTIONS: { title: string; items: MuscleOption[] }[] = [
+  {
+    title: "Tren superior",
+    items: [
+      { value: "abs", label: "Abdominales", group: "core" },
+      { value: "forearms", label: "Antebrazos", group: "arms" },
+      { value: "biceps", label: "Bíceps", group: "arms" },
+      { value: "lats", label: "Dorsales", group: "back" },
+      { value: "spine", label: "Espalda baja", group: "back" },
+      { value: "upper back", label: "Espalda alta", group: "back" },
+      { value: "delts", label: "Hombros", group: "shoulders" },
+      { value: "pectorals", label: "Pecho", group: "chest" },
+      { value: "traps", label: "Trapecio", group: "back" },
+      { value: "triceps", label: "Tríceps", group: "arms" },
+      { value: "serratus anterior", label: "Serrato anterior", group: "chest" },
+      { value: "levator scapulae", label: "Elevador de la escápula", group: "shoulders" },
+    ],
+  },
+  {
+    title: "Tren inferior",
+    items: [
+      { value: "abductors", label: "Abductores", group: "legs" },
+      { value: "adductors", label: "Aductores", group: "legs" },
+      { value: "quads", label: "Cuádriceps", group: "legs" },
+      { value: "glutes", label: "Glúteos", group: "legs" },
+      { value: "hamstrings", label: "Isquiotibiales", group: "legs" },
+      { value: "calves", label: "Pantorrillas", group: "legs" },
+    ],
+  },
+  { title: "Otros", items: [{ value: "cardiovascular system", label: "Cardio", group: "cardio" }] },
+];
+export const MUSCLE_OPTIONS = MUSCLE_SECTIONS.flatMap((s) => s.items);
 export const TRACKING_LABEL: Record<Tracking, string> = {
   weight_reps: "Peso y reps", reps: "Solo reps", time: "Tiempo", distance: "Distancia",
 };

@@ -3,9 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/data/store";
 import type { CustomExercise } from "@/lib/data/types";
+import { useLanguage } from "@/lib/i18n/language";
 import { searchText, type ExerciseInfo } from "./search";
 
 export type Exercise = ExerciseInfo & { text: string };
+
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 type CatalogRow = Omit<ExerciseInfo, "custom" | "archived" | "secondary" | "alternatives"> & {
   secondary?: string[];
@@ -77,14 +80,18 @@ export function useExercises() {
     loadCatalog().then(setBase).catch(() => setFailed(true));
   }, []);
 
+  const language = useLanguage();
+
   return useMemo(() => {
-    const all = [...(base ?? []), ...(custom ?? []).map(fromCustom)];
+    // El catálogo trae el nombre en español y el original en inglés; se muestra el del idioma elegido.
+    const named = language === "en" ? (base ?? []).map((e) => (e.nameEn ? { ...e, name: capitalize(e.nameEn) } : e)) : (base ?? []);
+    const all = [...named, ...(custom ?? []).map(fromCustom)];
     const byKey = new Map(all.map((e) => [e.key, e]));
     return {
       loading: !base && !failed,
       failed,
-      list: all.filter((e) => !e.archived).sort((a, b) => a.name.localeCompare(b.name, "es")),
+      list: all.filter((e) => !e.archived).sort((a, b) => a.name.localeCompare(b.name, language)),
       get: (key: string) => byKey.get(key) ?? unknown(key),
     };
-  }, [base, custom, failed]);
+  }, [base, custom, failed, language]);
 }

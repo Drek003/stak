@@ -14,6 +14,15 @@ const EQUIPMENT = {
   "stability ball": "stability_ball",
 };
 
+// Equipo para filtrar en la app: más fino que `equipment`, que debe coincidir con el enum de la base.
+const GEAR = {
+  "body weight": "body_weight", dumbbell: "dumbbell", cable: "cable", barbell: "barbell", "olympic barbell": "barbell",
+  "ez barbell": "ez_barbell", "leverage machine": "machine", "smith machine": "smith", "sled machine": "sled",
+  band: "band", "resistance band": "band", kettlebell: "kettlebell", weighted: "weighted",
+  "stability ball": "stability_ball", "medicine ball": "medicine_ball", "bosu ball": "bosu", assisted: "assisted",
+  rope: "rope", roller: "roller", "wheel roller": "roller",
+};
+
 /** Minúsculas y sin tildes, para buscar (RF-M3-02). */
 export const normalize = (text) =>
   text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
@@ -31,6 +40,7 @@ export function transform(record) {
     target: record.target,
     equipment,
     equipment_detail: record.equipment,
+    gear: GEAR[record.equipment] ?? "other",
     // Supuesto del documento; los isométricos se corrigen a mano.
     tracking_type: muscle_group === "cardio" ? "time" : equipment === "body_weight" ? "reps" : "weight_reps",
     attribution: record.attribution,
@@ -70,7 +80,8 @@ export function staticCatalog(exercises, alts, namesEs = {}) {
     target: e.target,
     secondary: e.secondary_muscles,
     equipment: e.equipment,
-    ...(e.equipment_detail === "ez barbell" && { detail: "ez" }),
+    // Solo si difiere de `equipment`, para que el archivo no crezca.
+    ...(e.gear !== e.equipment && { gear: e.gear }),
     tracking: e.tracking_type,
     alternatives: alts.get(e.source_id),
   }));

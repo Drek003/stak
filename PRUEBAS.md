@@ -59,7 +59,9 @@ Abre http://localhost:3000 en Chrome o Edge, pulsa F12 y activa la vista de móv
 - [ ] Edítala, guarda y comprueba que los cambios se mantienen al recargar.
 - [ ] Elimínala: tus entrenos anteriores siguen en el historial.
 - [ ] **Programas:** activa otro programa; sustituye las rutinas del anterior y conserva las tuyas.
-- [ ] **Ejercicios:** busca «sentadilla» y «squat», y filtra por músculo.
+- [ ] **Ejercicios:** busca «sentadilla» y «squat».
+- [ ] Abre **Todos los equipos** y **Todos los músculos**: elige uno o varios (por ejemplo Mancuernas + Bíceps). El botón dice cuántos resultados habrá; **Quitar filtros** los limpia.
+- [ ] En **Ajustes → Idioma**, cambia a English: los nombres de los ejercicios pasan a inglés en la biblioteca, el entreno y el historial. El resto de la app sigue en español.
 - [ ] Crea un ejercicio propio, edítalo y bórralo.
 - [ ] En el detalle de un ejercicio que hayas entrenado: 1RM estimado, récords e historial.
 
@@ -128,9 +130,9 @@ Es irreversible: usa una cuenta de prueba.
 
 ## Qué esperar que falte
 
-No son errores: Apple y Google sin activar, sin imágenes ni GIF de ejercicios, la mayoría de los nombres de ejercicios en inglés, textos legales con datos entre corchetes y sin notificaciones. La lista completa está en el [README](README.md).
+No son errores: Apple y Google sin activar, sin imágenes ni GIF de ejercicios, textos legales con datos entre corchetes y sin notificaciones. La lista completa está en el [README](README.md).
 
-En un teléfono real la app necesita una dirección HTTPS (por ejemplo, un despliegue en Vercel), que todavía no existe.
+Para probar en un teléfono real usa la versión publicada, https://stak-phi.vercel.app (la app necesita HTTPS). Los cambios nuevos llegan ahí cuando se suben a `main`.
 
 ## Cómo reportar un fallo
 

@@ -7,7 +7,7 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { ExerciseFilters, ExerciseRows, exerciseSubtitle, type Filters } from "@/components/exercise-list";
+import { ExerciseFilters, ExerciseRows, exerciseSubtitle, isFiltering, noFilters, type Filters } from "@/components/exercise-list";
 import { Icon } from "@/components/ui/icon";
 import { card, Chips, FormHeader, roundButton, useBack } from "@/components/ui/kit";
 import { buttonStyles, Screen } from "@/components/ui/screen";
@@ -79,9 +79,9 @@ function AddExercises({ routineName, exclude, onAdd, onClose }: {
   routineName: string; exclude: Set<string>; onAdd: (keys: string[]) => void; onClose: () => void;
 }) {
   const { list, get } = useExercises();
-  const [filters, setFilters] = useState<Filters>({ query: "", group: "all" });
+  const [filters, setFilters] = useState<Filters>(noFilters);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const suggesting = !filters.query && filters.group === "all";
+  const suggesting = !isFiltering(filters);
 
   const available = useMemo(() => list.filter((e) => !exclude.has(e.key)), [list, exclude]);
   const suggested = useMemo(
@@ -89,7 +89,7 @@ function AddExercises({ routineName, exclude, onAdd, onClose }: {
     [routineName, get, exclude],
   );
   const found = useMemo(
-    () => searchExercises(available, filters.query, filters.group === "all" ? null : filters.group),
+    () => searchExercises(available, filters.query, filters),
     [available, filters],
   );
   const toggle = (e: Exercise) =>
@@ -105,7 +105,7 @@ function AddExercises({ routineName, exclude, onAdd, onClose }: {
         <button type="button" aria-label="Cerrar" onClick={onClose} className={`${roundButton} bg-card`}><Icon name="close" /></button>
         <div aria-hidden className="text-[22px] font-extrabold">Agregar ejercicios</div>
       </div>
-      <ExerciseFilters value={filters} onChange={setFilters} />
+      <ExerciseFilters value={filters} list={available} onChange={setFilters} />
       {suggesting && suggested.length > 0 && (
         <>
           <h3 className="px-1 text-xs font-medium text-fg-muted">Sugeridos{routineName.trim() ? ` para ${routineName.trim()}` : ""}</h3>
