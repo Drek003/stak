@@ -1,7 +1,7 @@
 import type { Goal, ProgramId } from "./types";
 
 export interface Program {
-  id: ProgramId;
+  id: string;
   name: string;
   level: string;
   daysPerWeek: number;
@@ -11,8 +11,11 @@ export interface Program {
   week: (string | null)[];
 }
 
+/** Programa del catálogo: su id es uno de ProgramId. */
+export type CatalogProgram = Program & { id: ProgramId };
+
 // Debe coincidir con la semilla de supabase/migrations (lo comprueba una prueba).
-export const PROGRAMS: Record<ProgramId, Program> = {
+export const PROGRAMS: Record<ProgramId, CatalogProgram> = {
   ppl: {
     id: "ppl",
     name: "Push · Pull · Legs",
@@ -51,8 +54,10 @@ export const PROGRAMS: Record<ProgramId, Program> = {
   },
 };
 
+export const isCatalogProgram = (id: string): id is ProgramId => Object.hasOwn(PROGRAMS, id);
+
 /** RN-01 (supuesto pendiente de validar por un entrenador, P-02). */
-export function suggestProgram(goal: Goal, daysPerWeek: number): Program {
+export function suggestProgram(goal: Goal, daysPerWeek: number): CatalogProgram {
   if (goal === "strength") return PROGRAMS["fuerza-5x5"];
   if (daysPerWeek <= 3) return PROGRAMS["full-body"];
   if (daysPerWeek === 4) return PROGRAMS["upper-lower"];

@@ -1,12 +1,12 @@
 "use client";
 
 import { toLocalDate } from "@/lib/domain/dates";
+import { isCatalogProgram } from "@/lib/domain/programs";
 import { programRoutines, programWeekdays } from "@/lib/domain/templates";
-import type { ProgramId } from "@/lib/domain/types";
 import { newId } from "./id";
 import { change, useStore } from "./store";
 import type {
-  BodyWeight, CustomExercise, Measurement, Profile, Routine, Session, Settings, UserData,
+  BodyWeight, CustomExercise, CustomProgram, Measurement, Profile, Routine, Session, Settings, UserData,
 } from "./types";
 
 const upsert = <T extends { id: string }>(list: T[], item: T) =>
@@ -19,23 +19,63 @@ export const today = (data: UserData) => toLocalDate(new Date(), data.settings.t
 /** Crea las rutinas del programa activo si nunca se han copiado (primer acceso). */
 export function ensureProgramRoutines() {
   const data = useStore.getState().data;
-  if (!data?.program || data.routines.some((r) => r.programId === data.program!.programId)) return;
-  const created = programRoutines(data.program.programId, data.profile);
+  const programId = data?.program?.programId;
+  // Un programa propio ya trae sus rutinas: no hay nada que copiar.
+  if (!data || !programId || !isCatalogProgram(programId) || data.routines.some((r) => r.programId === programId)) return;
+  const created = programRoutines(programId, data.profile);
   change(routineKeys(created), (d) => ({ routines: [...d.routines, ...created] }));
 }
 
-/** CA-M4-01: un solo programa activo; las rutinas del anterior se archivan (RN-15). */
-export function activateProgram(programId: ProgramId) {
+/**
+ * CA-M4-01: un solo programa activo. Las rutinas copiadas del programa anterior se archivan
+ * (RN-15); las de un programa propio se conservan en él, listas para volver a activarlo.
+ */
+export function activateProgram(programId: string) {
   const data = useStore.getState().data;
   if (!data) return;
   const now = new Date().toISOString();
   const archived = data.routines
-    .filter((r) => r.programId && !r.archivedAt)
+    .filter((r) => r.programId && isCatalogProgram(r.programId) && !r.archivedAt)
     .map((r) => ({ ...r, archivedAt: now }));
-  const created = programRoutines(programId, data.profile, now);
+  const created = isCatalogProgram(programId) ? programRoutines(programId, data.profile, now) : [];
   change(["program", ...routineKeys([...archived, ...created])], (d) => ({
     program: { id: newId(), programId, startedOn: today(d) },
     routines: [...d.routines.map((r) => archived.find((a) => a.id === r.id) ?? r), ...created],
+  }));
+}
+
+/**
+ * Dejar de seguir el programa sin activar otro. Las rutinas copiadas de un programa del
+ * catálogo pasan a ser tuyas; las de un programa propio se quedan dentro de él.
+ */
+export function deactivateProgram() {
+  const data = useStore.getState().data;
+  if (!data?.program) return;
+  const id = data.program.programId;
+  const detached = isCatalogProgram(id)
+    ? data.routines.filter((r) => r.programId === id && !r.archivedAt).map((r) => ({ ...r, programId: null }))
+    : [];
+  change(["program", ...routineKeys(detached)], (d) => ({
+    program: null,
+    routines: d.routines.map((r) => detached.find((x) => x.id === r.id) ?? r),
+  }));
+}
+
+export function saveProgram(program: CustomProgram) {
+  change(`cprogram:${program.id}`, (d) => ({ programs: upsert(d.programs, program) }));
+}
+
+/** Se archiva con sus rutinas; los entrenos hechos con ellas no cambian. */
+export function deleteProgram(id: string) {
+  const data = useStore.getState().data;
+  if (!data) return;
+  const now = new Date().toISOString();
+  const routines = data.routines.filter((r) => r.programId === id && !r.archivedAt).map((r) => ({ ...r, archivedAt: now }));
+  const active = data.program?.programId === id;
+  change([`cprogram:${id}`, ...routineKeys(routines), ...(active ? ["program"] : [])], (d) => ({
+    programs: d.programs.map((p) => (p.id === id ? { ...p, archivedAt: now } : p)),
+    routines: d.routines.map((r) => routines.find((x) => x.id === r.id) ?? r),
+    ...(active && { program: null }),
   }));
 }
 
@@ -111,10 +151,11 @@ export function updateProfile(changes: Partial<Profile>) {
   const profile = { ...data.profile, ...changes };
   change("profile", () => ({ profile }));
   // Cambiar los días por semana reubica las rutinas del programa activo.
-  if (data.program && profile.daysPerWeek !== data.profile.daysPerWeek) {
-    const weekdays = programWeekdays(data.program.programId, profile.daysPerWeek);
+  const programId = data.program?.programId;
+  if (programId && isCatalogProgram(programId) && profile.daysPerWeek !== data.profile.daysPerWeek) {
+    const weekdays = programWeekdays(programId, profile.daysPerWeek);
     const moved = data.routines
-      .filter((r) => r.programId === data.program!.programId && !r.archivedAt)
+      .filter((r) => r.programId === programId && !r.archivedAt)
       .map((r) => ({ ...r, weekdays: weekdays[r.name] ?? r.weekdays }));
     change(routineKeys(moved), (d) => ({ routines: d.routines.map((r) => moved.find((m) => m.id === r.id) ?? r) }));
   }

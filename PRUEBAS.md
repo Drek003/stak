@@ -58,7 +58,11 @@ Abre http://localhost:3000 en Chrome o Edge, pulsa F12 y activa la vista de móv
 - [ ] **Mis rutinas:** crea una rutina, agrega varios ejercicios, cambia series, reps y descanso, y reordena arrastrando.
 - [ ] Edítala, guarda y comprueba que los cambios se mantienen al recargar.
 - [ ] Elimínala: tus entrenos anteriores siguen en el historial.
+- [ ] Cada rutina y el editor muestran la miniatura de cada ejercicio; al tocarla en el editor se abre una vista previa con el GIF (sin perder lo que estás editando).
 - [ ] **Programas:** activa otro programa; sustituye las rutinas del anterior y conserva las tuyas.
+- [ ] **Desactivar:** en Mis rutinas (o dentro del programa) toca **Desactivar** y confirma. Te quedas sin programa activo y sin activar otro; las rutinas de un programa del catálogo pasan a ser tuyas.
+- [ ] **Programa propio:** en Programas toca **Crear mi programa**, ponle nombre y duración, guarda y agrega rutinas (cada una con sus días). Actívalo: sus rutinas aparecen en Mis rutinas. Desactívalo: se guardan dentro del programa. En el editor de una rutina suelta puedes moverla a un programa propio.
+- [ ] Elimina el programa propio: se archiva con sus rutinas y el historial no cambia.
 - [ ] **Ejercicios:** busca «sentadilla» y «squat».
 - [ ] Abre **Todos los equipos** y **Todos los músculos**: elige uno o varios (por ejemplo Mancuernas + Bíceps). El botón dice cuántos resultados habrá; **Quitar filtros** los limpia.
 - [ ] En **Ajustes → Idioma**, cambia a English: los nombres de los ejercicios pasan a inglés en la biblioteca, el entreno y el historial. El resto de la app sigue en español.

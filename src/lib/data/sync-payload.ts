@@ -1,12 +1,13 @@
 import type { UserData } from "./types";
 
 // Orden de envío: lo que otros referencian va primero.
-const ORDER = ["profile", "settings", "program", "exercise", "note", "routine", "session", "weight", "measurement"];
+const ORDER = ["profile", "settings", "cprogram", "program", "exercise", "note", "routine", "session", "weight", "measurement"];
 
 export const sortKeys = (keys: string[]) =>
   [...keys].sort((a, b) => ORDER.indexOf(a.split(":")[0]) - ORDER.indexOf(b.split(":")[0]));
 
 const LISTS = {
+  cprogram: ["programs", null],
   exercise: ["exercises", null],
   routine: ["routines", null],
   session: ["sessions", "deletedSessions"],
@@ -25,7 +26,8 @@ export function buildChanges(data: UserData, keys: string[]): Record<string, unk
     if (kind === "profile") changes.profile = data.profile;
     else if (kind === "settings") changes.settings = data.settings;
     else if (kind === "program") {
-      if (data.program) changes.program = data.program;
+      // null = dejó de seguir el programa: el servidor desactiva el que tenga activo.
+      changes.program = data.program;
     } else if (kind === "note") {
       changes.notes = { ...(changes.notes as object), [id]: data.notes[id] ?? "" };
     } else if (kind in LISTS) {
@@ -45,6 +47,7 @@ const iso = <T extends string | null>(value: T) => (value ? new Date(value).toIS
 export function normalizePulled(data: UserData): UserData {
   return {
     ...data,
+    programs: (data.programs ?? []).map((p) => ({ ...p, createdAt: iso(p.createdAt), archivedAt: iso(p.archivedAt) })),
     profile: { ...data.profile, createdAt: iso(data.profile.createdAt) },
     exercises: data.exercises.map((e) => ({ ...e, archivedAt: iso(e.archivedAt) })),
     routines: data.routines.map((r) => ({ ...r, createdAt: iso(r.createdAt), archivedAt: iso(r.archivedAt) })),

@@ -33,6 +33,7 @@ export function newLocalData(
       timezone,
     },
     program: { id: newId(), programId: completed.programId, startedOn: completed.startedOn },
+    programs: [],
     exercises: [],
     notes: {},
     routines: [],

@@ -7,6 +7,7 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { PreviewThumb } from "@/components/exercise-preview";
 import { ExerciseFilters, ExerciseRows, exerciseSubtitle, isFiltering, noFilters, type Filters } from "@/components/exercise-list";
 import { Icon } from "@/components/ui/icon";
 import { card, Chips, FormHeader, roundButton, useBack } from "@/components/ui/kit";
@@ -17,9 +18,11 @@ import { useExercises, type Exercise } from "@/lib/catalog";
 import { searchExercises } from "@/lib/catalog/search";
 import { deleteRoutine, saveRoutine } from "@/lib/data/actions";
 import { newId } from "@/lib/data/id";
+import { customPrograms } from "@/lib/data/selectors";
 import { useData } from "@/lib/data/store";
 import type { Routine, RoutineExercise } from "@/lib/data/types";
 import { clock, WEEKDAY_LETTER } from "@/lib/domain/format";
+import { isCatalogProgram } from "@/lib/domain/programs";
 import { routineMinutes } from "@/lib/domain/rules";
 import { defaultPrescription, suggestedExercises } from "@/lib/domain/templates";
 import { MAX_SETS } from "@/lib/domain/workout";
@@ -47,9 +50,10 @@ function Row({ item, exercise, onChange, onRemove, onPick }: {
       className={`${card} px-3.5 pt-3 pb-3.5 ${isDragging ? "relative z-10 !bg-selected shadow-xl" : ""}`}
     >
       <div className="flex items-center gap-2">
-        <button type="button" aria-label={`Reordenar ${exercise.name}`} className="-ml-1.5 flex size-11 flex-none cursor-grab touch-none items-center justify-center text-fg-dim" {...attributes} {...listeners}>
+        <button type="button" aria-label={`Reordenar ${exercise.name}`} className="-ml-1.5 flex size-9 flex-none cursor-grab touch-none items-center justify-center text-fg-dim" {...attributes} {...listeners}>
           <Icon name="grip" size={18} strokeWidth={2.6} />
         </button>
+        <PreviewThumb exercise={exercise} />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[15px] font-semibold first-letter:uppercase">{exercise.name}</div>
           <div className="text-xs text-fg-muted">{exerciseSubtitle(exercise)}</div>
@@ -124,7 +128,8 @@ function AddExercises({ routineName, exclude, onAdd, onClose }: {
 }
 
 function RoutineEditor() {
-  const id = useSearchParams().get("id");
+  const params = useSearchParams();
+  const id = params.get("id");
   const data = useData();
   const back = useBack("/rutinas");
   const { get } = useExercises();
@@ -135,7 +140,8 @@ function RoutineEditor() {
       original ?? {
         id: newId(),
         name: "",
-        programId: null,
+        // Con ?programa=<id> la rutina nace dentro de ese programa propio.
+        programId: data.programs.some((p) => p.id === params.get("programa") && !p.archivedAt) ? params.get("programa") : null,
         weekdays: [],
         position: data.routines.length,
         createdAt: new Date().toISOString(),
@@ -151,6 +157,7 @@ function RoutineEditor() {
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+  const programs = customPrograms(data);
   const excluded = useMemo(() => new Set(draft.exercises.map((e) => e.exercise)), [draft.exercises]);
 
   const update = (changes: Partial<Routine>) => {
@@ -224,6 +231,19 @@ function RoutineEditor() {
             );
           })}
         </div>
+        {programs.length > 0 && !(draft.programId && isCatalogProgram(draft.programId)) && (
+          <div className="mt-4">
+            <span className="text-xs font-medium text-fg-muted">Programa</span>
+            <div className="mt-1.5">
+              <Chips
+                label="Programa"
+                value={draft.programId ?? ""}
+                onChange={(programId) => update({ programId: programId || null })}
+                options={[{ value: "", label: "Ninguno" }, ...programs.map((p) => ({ value: p.id, label: p.name }))]}
+              />
+            </div>
+          </div>
+        )}
       </section>
 
       <div className="flex items-baseline justify-between px-1">

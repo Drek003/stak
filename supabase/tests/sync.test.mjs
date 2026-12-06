@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 vi.mock("idb-keyval", () => ({ get: async () => undefined, set: async () => {}, del: async () => {} }));
 
 import {
-  activateProgram, deleteMeasurement, deleteSession, deleteWeight, saveExercise, saveMeasurement,
+  activateProgram, deactivateProgram, deleteMeasurement, deleteProgram, saveProgram, deleteSession, deleteWeight, saveExercise, saveMeasurement,
   saveNote, saveRoutine, saveSession, saveWeight, updateProfile, updateSettings,
 } from "../../src/lib/data/actions.ts";
 import { newId } from "../../src/lib/data/id.ts";
@@ -22,6 +22,7 @@ const ANA = "00000000-0000-0000-0000-00000000000a";
 const BETO = "00000000-0000-0000-0000-00000000000b";
 const dir = new URL("../migrations/", import.meta.url);
 let db;
+let own;
 
 const STUB = `
   create role anon nologin;
@@ -64,6 +65,7 @@ async function push(uid = ANA) {
 const sorted = (data) => ({
   ...data,
   exercises: [...data.exercises].sort((a, b) => a.id.localeCompare(b.id)),
+  programs: [...data.programs].sort((a, b) => a.id.localeCompare(b.id)),
   routines: [...data.routines].sort((a, b) => a.id.localeCompare(b.id)),
   sessions: [...data.sessions].sort((a, b) => a.id.localeCompare(b.id)),
   weights: [...data.weights].sort((a, b) => a.id.localeCompare(b.id)),
@@ -166,6 +168,65 @@ describe("sincronización", () => {
     await push();
     await expectServerToMatch();
     expect(await rows("select program_id from user_programs where user_id = $1 and active", [ANA])).toEqual([{ program_id: "upper-lower" }]);
+  });
+
+  it("crea un programa propio con sus rutinas y lo activa", async () => {
+    const program = { id: newId(), name: "Mi bloque", weeks: 6, createdAt: "2026-12-06T10:00:00.000Z", archivedAt: null };
+    saveProgram(program);
+    const [template] = programRoutines("full-body", useStore.getState().data.profile);
+    saveRoutine({ ...template, id: newId(), name: "Día A", programId: program.id, weekdays: [2, 4] });
+    activateProgram(program.id);
+    await push();
+    await expectServerToMatch();
+    expect(await rows("select program_id from user_programs where user_id = $1 and active", [ANA])).toEqual([{ program_id: program.id }]);
+    // Activar uno propio no archiva sus rutinas ni copia otras.
+    expect(useStore.getState().data.routines.filter((r) => r.programId === program.id && !r.archivedAt)).toHaveLength(1);
+    own = program;
+  });
+
+  it("dejar el programa sin elegir otro lo desactiva en el servidor", async () => {
+    deactivateProgram();
+    expect(useStore.getState().data.program).toBeNull();
+    await push();
+    expect(await rows("select 1 from user_programs where user_id = $1 and active", [ANA])).toEqual([]);
+    expect((await pull(ANA)).program).toBeNull();
+    await expectServerToMatch();
+    // Las rutinas del programa propio se conservan dentro de él.
+    expect(useStore.getState().data.routines.filter((r) => r.programId === own.id && !r.archivedAt)).toHaveLength(1);
+  });
+
+  it("al desactivar uno del catálogo, sus rutinas pasan a ser propias", async () => {
+    activateProgram("full-body");
+    await push();
+    deactivateProgram();
+    await push();
+    const { routines } = useStore.getState().data;
+    expect(routines.filter((r) => r.programId === "full-body")).toEqual([]);
+    expect(routines.filter((r) => r.name === "Full" && !r.programId && !r.archivedAt)).toHaveLength(1);
+    await expectServerToMatch();
+  });
+
+  it("eliminar un programa propio lo archiva con sus rutinas", async () => {
+    activateProgram(own.id);
+    deleteProgram(own.id);
+    await push();
+    const data = useStore.getState().data;
+    expect(data.program).toBeNull();
+    expect(data.routines.filter((r) => r.programId === own.id && !r.archivedAt)).toEqual([]);
+    await expectServerToMatch();
+  });
+
+  it("los programas propios son de su dueño", async () => {
+    // Ni verlos, ni pisarlos, ni tocar los del catálogo.
+    expect((await asUser(BETO, () => rows("select id from programs where owner_id is not null")))).toEqual([]);
+    for (const stolen of [{ ...own, name: "robado" }, { id: "ppl", name: "robado", weeks: 1, createdAt: own.createdAt, archivedAt: null }]) {
+      await expect(asUser(BETO, () => db.query("select sync_push($1)", [JSON.stringify({ programs: [stolen] })]))).rejects.toThrow();
+    }
+    expect(await rows("select 1 from programs where name = 'robado'")).toEqual([]);
+    expect(await rows("select name from programs where id = $1", [own.id])).toEqual([{ name: "Mi bloque" }]);
+    await expect(
+      asUser(BETO, () => db.query("insert into programs (id, owner_id, name, weeks) values ('x', $1, 'ajeno', 4)", [ANA])),
+    ).rejects.toThrow();
   });
 
   it("otra persona no recibe ni puede pisar estos datos", async () => {

@@ -7,9 +7,8 @@ import { BarChart, LineChart } from "@/components/ui/charts";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { card, Delta, Empty, pill } from "@/components/ui/kit";
 import { buttonStyles, Screen } from "@/components/ui/screen";
-import { routineFor, trainingWeekdays, weeklyGoal } from "@/lib/data/selectors";
+import { programOf, routineFor, trainingWeekdays, weeklyGoal } from "@/lib/data/selectors";
 import { useData, useStore } from "@/lib/data/store";
-import { PROGRAMS } from "@/lib/domain/programs";
 import { lastDays, routineMinutes, type DayStatus } from "@/lib/domain/rules";
 import { compact, longDate, volumeIn, WEEKDAY_LETTER } from "@/lib/domain/format";
 import { percentChange, periodComparison, weekDays, weeklyTotals } from "@/lib/domain/stats";
@@ -66,7 +65,7 @@ function Today() {
       <h1 className="mt-1 self-start rounded-2xl border-[1.5px] border-dashed border-white/35 px-4.5 py-1 text-[42px] leading-[1.15] font-extrabold tracking-[-0.02em] break-all">
         {routine?.name ?? "Descanso"}
       </h1>
-      <div className="mt-1 text-[13px] text-fg-dim">{data.program ? PROGRAMS[data.program.programId].name : "Sin programa activo"}</div>
+      <div className="mt-1 text-[13px] text-fg-dim">{(data.program && programOf(data, data.program.programId)?.name) || "Sin programa activo"}</div>
       {routine ? (
         <>
           <ul className="mt-2.5 flex gap-2 text-xs font-semibold text-fg-soft">

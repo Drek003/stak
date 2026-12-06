@@ -33,7 +33,12 @@ export const emptyState: State = { owner: null, data: null, dirty: {}, workout: 
 export const useStore = create<State>()(
   persist(() => emptyState, {
     name: "stak-data",
-    version: 1,
+    version: 2,
+    // v2: programas propios. Las copias guardadas antes no los tienen.
+    migrate: (state, version) => {
+      const old = state as State;
+      return version < 2 && old.data ? { ...old, data: { ...old.data, programs: old.data.programs ?? [] } } : old;
+    },
     storage: idbStorage<State>(),
     skipHydration: true,
   }),

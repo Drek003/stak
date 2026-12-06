@@ -34,10 +34,22 @@ export interface Settings {
   timezone: string;
 }
 
+/** Programa del catálogo (ProgramId) o programa propio (id de CustomProgram). */
+export type ProgramRef = ProgramId | (string & {});
+
 export interface ActiveProgram {
   id: string;
-  programId: ProgramId;
+  programId: ProgramRef;
   startedOn: LocalDate;
+}
+
+/** Programa creado por la persona: un nombre, una duración y sus rutinas (routine.programId). */
+export interface CustomProgram {
+  id: string;
+  name: string;
+  weeks: number;
+  createdAt: string;
+  archivedAt: string | null;
 }
 
 export interface RoutineExercise {
@@ -53,7 +65,7 @@ export interface RoutineExercise {
 export interface Routine {
   id: string;
   name: string;
-  programId: ProgramId | null;
+  programId: ProgramRef | null;
   /** 1 = lunes … 7 = domingo. */
   weekdays: number[];
   position: number;
@@ -119,6 +131,8 @@ export interface UserData {
   profile: Profile;
   settings: Settings;
   program: ActiveProgram | null;
+  /** Programas propios (los del catálogo viven en el código). */
+  programs: CustomProgram[];
   exercises: CustomExercise[];
   notes: Record<string, string>;
   routines: Routine[];

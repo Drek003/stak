@@ -30,7 +30,7 @@ Con `.env.local` completo la app funciona **con cuenta** (Supabase). Sin esas va
 
 ## Conectar Supabase
 
-El proyecto de Stak en Supabase es `gjfuogexzeecnyaakzcg` (us-east-1) y ya tiene las cinco migraciones aplicadas. Sus versiones remotas no coinciden con los nombres de archivo (se aplicaron por API), así que antes de usar `supabase db push` hay que reconciliarlas con `supabase migration repair`.
+El proyecto de Stak en Supabase es `gjfuogexzeecnyaakzcg` (us-east-1) y tiene aplicadas las cinco primeras migraciones; la sexta (`20261206000001_custom_programs.sql`, programas propios y desactivar programa) debe aplicarse antes de publicar la versión que la usa. Sus versiones remotas no coinciden con los nombres de archivo (se aplicaron por API), así que antes de usar `supabase db push` hay que reconciliarlas con `supabase migration repair`.
 
 Para montar otro desde cero:
 
@@ -49,7 +49,7 @@ Todos los módulos tienen sus pantallas y lógica. «Probado» significa: prueba
 | M1 Acceso y onboarding | Registro, inicio de sesión, recuperación de contraseña, onboarding, legales | Apple y Google sin activar; correos de confirmación y recuperación sin probar |
 | M2 Perfil y ajustes | Perfil, edición, unidades, descanso, exportar CSV, cerrar sesión, eliminar cuenta | No se envían recordatorios; el CSV se descarga en vez de llegar por correo |
 | M3 Biblioteca | 1324 ejercicios con nombre en español e inglés (selector de idioma), búsqueda, filtros por equipo (18 tipos) y por músculo (19), ejercicios propios, notas, alternativas, técnica | Miniaturas y GIF (se activan con `NEXT_PUBLIC_EXERCISE_MEDIA=1`); los nombres en español son una traducción mía, sin revisar por una persona (P-24) |
-| M4 Rutinas y programas | Programas, rutinas propias, editor con reordenado | Las plantillas de programas necesitan que las valide un entrenador (P-02) |
+| M4 Rutinas y programas | Programas del catálogo y propios, desactivar programa, rutinas propias con miniaturas, editor con reordenado | Las plantillas de programas necesitan que las valide un entrenador (P-02) |
 | M5 Entreno en vivo | Series, descanso con sonido y vibración, cambiar ejercicio, resumen y récords, sin conexión | El aviso de descanso con la app en segundo plano (P-10); en iPhone no hay vibración |
 | M6 Historial | Calendario, racha, editar y registrar entrenos pasados | — |
 | M7 Estadísticas e Inicio | Gráficas, totales, series por músculo, récords, últimos 30 días | Rendimiento con 2 años de historial sin medir (RNF-09) |
@@ -69,6 +69,7 @@ Todos los módulos tienen sus pantallas y lógica. «Probado» significa: prueba
 - **P-19:** la persona elige en Ajustes si la semana empieza en lunes o domingo.
 - **P-24:** el dataset solo trae los nombres en inglés (las instrucciones sí vienen en español). `scripts/data-names-es.json` tiene los 1324 nombres en español; el selector de Ajustes elige cuál se muestra (preferencia del dispositivo, no viaja con la cuenta). Los pasos de técnica solo existen en español. La búsqueda entiende ambos idiomas.
 - **P-23:** las miniaturas y GIF son de Gym visual (180×180, siempre con «© Gym visual»); están en `public/media` y se muestran con `NEXT_PUBLIC_EXERCISE_MEDIA=1`, también en Vercel. Crédito en el detalle del ejercicio y en Términos. Los filtros usan los muñecos de músculo que aportó el equipo (`public/muscles`) e iconos SVG propios para el equipo (`src/components/ui/previews.tsx`).
+- **Programas propios:** son filas de `programs` con dueño (RLS), así `user_programs` y `routines` siguen apuntando a una fila real. Las rutinas de un programa propio solo cuentan en la agenda mientras está activo; las copiadas de un programa del catálogo pasan a ser de la persona al desactivarlo. `npm run dev:local` levanta la app sin Supabase para probar pantallas.
 - Con 5 días en Push · Pull · Legs, el sexto entreno pasa a descanso; con 7, se mantienen los 6 del programa.
 - `birth_date` es aproximada: el onboarding pide la edad.
 - Historial → «Tiempo» es el total acumulado (RF-M6-03); si debe ser solo del mes, hay que cambiarlo.
